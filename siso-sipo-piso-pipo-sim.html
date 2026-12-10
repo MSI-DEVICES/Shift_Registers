@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Bit Shift Register Architectures (SISO, SIPO, PISO, PIPO) — HND Electronic Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    main {
+      padding: 1.5rem 1.5rem 0;
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--emerald);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--emerald);
+      color: #fff;
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+
+    .tab-btn .tab-title {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .tab-btn .tab-meta {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--emerald);
+    }
+
+    /* Signal Generator & Controls */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .group-label {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-right: 0.25rem;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s;
+    }
+
+    .btn:hover { border-color: var(--blue); }
+
+    .btn-clock {
+      background: var(--emerald);
+      color: #06281e;
+      border-color: var(--emerald);
+    }
+    .btn-clock:hover { background: #34d399; }
+
+    .btn-auto {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+    .btn-auto.running {
+      background: var(--blue);
+      color: #0b1120;
+    }
+
+    .btn-clr {
+      color: var(--red);
+      border-color: var(--red);
+    }
+    .btn-clr.asserted {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-din {
+      font-family: var(--mono);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .btn-din.low {
+      border-color: var(--border);
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    .btn-mux {
+      font-family: var(--mono);
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .bit-pill {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid #475569;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bit-pill.on {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.15);
+      font-weight: 700;
+    }
+
+    .guide-bar {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem 0.95rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .guide-bar strong { color: var(--emerald); }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .schematic-wrap, .waveform-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Lecture & Lab Notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .note-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .note-card h3 {
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .note-card p, .note-card li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .note-card ul {
+      margin-left: 1.1rem;
+      margin-top: 0.45rem;
+    }
+
+    .note-card li { margin-bottom: 0.35rem; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.active-arch { background: rgba(16, 185, 129, 0.14); }
+
+    code {
+      font-family: var(--mono);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="top-nav">
+        <a href="index.html" class="back-link">&larr; Back to Shift Register Unit Index</a>
+        <span class="badge">HND Electronic Engineering &bull; Lab 1</span>
+      </div>
+      <h1>4-Bit Shift Register Architectures (SISO, SIPO, PISO, PIPO)</h1>
+      <p class="subtitle">
+        Interactive Digital Logic &amp; Timing Simulation — HND Electronic Engineering
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 4 Architecture Mode Tabs -->
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tab-SISO" onclick="setArch('SISO')">
+        <span class="tab-title">1. SISO</span>
+        <span class="tab-meta">Serial-In, Serial-Out &bull; 74HC91</span>
+      </button>
+      <button class="tab-btn" id="tab-SIPO" onclick="setArch('SIPO')">
+        <span class="tab-title">2. SIPO</span>
+        <span class="tab-meta">Serial-In, Parallel-Out &bull; 74HC164 / 595</span>
+      </button>
+      <button class="tab-btn" id="tab-PISO" onclick="setArch('PISO')">
+        <span class="tab-title">3. PISO</span>
+        <span class="tab-meta">Parallel-In, Serial-Out &bull; 74HC165</span>
+      </button>
+      <button class="tab-btn" id="tab-PIPO" onclick="setArch('PIPO')">
+        <span class="tab-title">4. PIPO</span>
+        <span class="tab-meta">Parallel-In, Parallel-Out &bull; 74HC173</span>
+      </button>
+    </div>
+
+    <!-- Signal Generator & Controls -->
+    <div class="controls-panel">
+      <div class="controls-row">
+        <div class="control-group">
+          <span class="group-label">Master Clock (Positive-Edge):</span>
+          <button class="btn btn-clock" onclick="stepClock()">&#9654; Clock Pulse (&uarr;)</button>
+          <button class="btn btn-auto" id="btn-auto" onclick="toggleAuto()">Auto Clock: OFF</button>
+          <button class="btn btn-clr" id="btn-clr" onclick="pulseClear()">Asynchronous Clear (CLR = 0)</button>
+        </div>
+
+        <div class="control-group" id="serial-controls">
+          <span class="group-label">Serial Data Line (D<sub>in</sub>):</span>
+          <button class="btn btn-din" id="btn-din" onclick="toggleDin()">D_in = 1</button>
+          <button class="btn" onclick="loadSerialWord()">Load Word 1011</button>
+        </div>
+      </div>
+
+      <div class="controls-row" id="parallel-controls">
+        <div class="control-group" id="mux-control-wrap" style="display:none;">
+          <span class="group-label">Multiplexer Control (SHIFT / LOAD&#773;):</span>
+          <button class="btn btn-mux" id="btn-mux" onclick="toggleMux()">Mode: LOAD (0) — Parallel Capture</button>
+        </div>
+
+        <div class="control-group" id="parallel-bus-wrap" style="display:none;">
+          <span class="group-label">Parallel Data Bus (D<sub>0</sub> &ndash; D<sub>3</sub>):</span>
+          <button class="bit-pill on" id="d-0" onclick="toggleD(0)">D0:1</button>
+          <button class="bit-pill" id="d-1" onclick="toggleD(1)">D1:0</button>
+          <button class="bit-pill on" id="d-2" onclick="toggleD(2)">D2:1</button>
+          <button class="bit-pill on" id="d-3" onclick="toggleD(3)">D3:1</button>
+        </div>
+      </div>
+
+      <div class="guide-bar">
+        <div><strong>Quick Operation Guide:</strong> <span id="guide-text">Toggle D_in and click Clock Pulse (&uarr;) to shift bits sequentially from D0 to Q3 over 4 rising edges.</span></div>
+        <div style="font-family:monospace; color:#94a3b8;">State [Q0..Q3]: <strong id="state-readout">0000</strong> | Clocks: <strong id="clk-count">0</strong></div>
+      </div>
+    </div>
+
+    <!-- Gate-Level Schematic -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 id="schematic-title">Gate-Level Cascaded D Flip-Flop Schematic — SISO Architecture</h2>
+        <div class="legend">
+          <span><span class="dot" style="background:#10b981;"></span>Active High (#10B981)</span>
+          <span><span class="dot" style="background:#334155;"></span>Logic Low = Slate</span>
+          <span><span class="dot" style="background:#f59e0b;"></span>Mux / Control Line</span>
+        </div>
+      </div>
+
+      <div class="schematic-wrap">
+        <svg id="schematic-svg" viewBox="0 0 1000 285" width="1000" height="285"></svg>
+      </div>
+    </div>
+
+    <!-- Logic Analyzer Timing Diagram -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Logic Analyzer Timing Diagram (Rising-Edge Triggered — Last 12 Clock Cycles)</h2>
+      </div>
+      <div class="waveform-wrap">
+        <svg id="waveform-svg" viewBox="0 0 1000 300" width="1000" height="300"></svg>
+      </div>
+    </div>
+
+    <!-- HND Lecture & Laboratory Notes -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>HND Electronic Engineering — Lecture &amp; Laboratory Notes: Shift Registers</h2>
+        <span style="font-family:monospace; font-size:0.8rem; color:#94a3b8;">Unit Reference: Digital Principles &amp; Sequential Logic Design (4-Bit Synchronous D-Type Architectures)</span>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>1. Serial-In, Serial-Out (SISO)</h3>
+          <p>
+            A SISO register consists of <em>n</em> cascaded D-type flip-flops sharing a common synchronous clock line. Data enters sequentially at <code>D0</code> and propagates one stage per active clock edge.
+          </p>
+          <ul>
+            <li><strong>Latency &amp; Throughput:</strong> Requires <em>n</em> clock cycles to load an <em>n</em>-bit word and <em>n</em> cycles to shift it completely out (<code>2n - 1</code> total edges for full serial transfer).</li>
+            <li><strong>Engineering Application:</strong> Used as a deterministic hardware digital delay line (<code>t_delay = n &times; T_clk</code>) and for temporary FIFO bit buffering.</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h3>2. Serial-In, Parallel-Out (SIPO)</h3>
+          <p>
+            Data is clocked in serially over <em>n</em> rising edges, while the internal <code>Q</code> output of every flip-flop is brought out to an external pin so the entire word can be read simultaneously.
+          </p>
+          <ul>
+            <li><strong>Strobe / Latching Requirement:</strong> During shifting, parallel outputs change state ("ripple"). Practical ICs (such as the <strong>74HC595</strong>) add an output storage latch to hold parallel data steady until all <em>n</em> bits are shifted in.</li>
+            <li><strong>Engineering Application:</strong> Microcontroller GPIO output expansion, LED matrix drivers, and SPI-to-parallel bus interfaces.</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h3>3. Parallel-In, Serial-Out (PISO)</h3>
+          <p>
+            Each stage (or stages 1 to <em>n-1</em>) is preceded by a 2-to-1 multiplexer controlled by a <code>SHIFT / LOAD&#773;</code> mode line.
+          </p>
+          <ul>
+            <li><strong>Two-Phase Operation:</strong> When <code>SHIFT / LOAD&#773; = 0</code>, one rising clock edge captures <code>D0&ndash;D3</code> simultaneously. Setting <code>SHIFT / LOAD&#773; = 1</code> reconfigures the muxes to chain <code>Q_i &rarr; D_{i+1}</code>, shifting the word out over <code>n - 1</code> subsequent clock edges.</li>
+            <li><strong>Engineering Application:</strong> Reading parallel DIP switches, keypads, or ADC outputs over a single serial data line (e.g., <strong>74HC165</strong>).</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h3>4. Parallel-In, Parallel-Out (PIPO)</h3>
+          <p>
+            All <em>n</em> flip-flops are clocked simultaneously without inter-stage serial connections. Each <code>D_i</code> input drives its corresponding <code>Q_i</code> output directly on the active clock edge.
+          </p>
+          <ul>
+            <li><strong>Timing Consideration:</strong> All parallel inputs must satisfy setup time (<code>t_su</code>) before and hold time (<code>t_h</code>) after the rising clock edge to prevent metastability.</li>
+            <li><strong>Engineering Application:</strong> High-speed CPU data registers, pipeline stages, and synchronous bus buffers (e.g., <strong>74HC173</strong>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Architecture</th>
+              <th>Standard TTL / CMOS IC</th>
+              <th>Clocks to Load (4-Bit)</th>
+              <th>Clocks to Read Full Word</th>
+              <th>Primary Hardware Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-SISO" class="active-arch">
+              <td><strong>SISO</strong></td>
+              <td>74HC91 (8-bit)</td>
+              <td>4 clock pulses</td>
+              <td>4 clock pulses (serial)</td>
+              <td>Programmable clock delay / bit synchronization</td>
+            </tr>
+            <tr id="row-SIPO">
+              <td><strong>SIPO</strong></td>
+              <td>74HC164 / 74HC595</td>
+              <td>4 clock pulses</td>
+              <td>0 extra (simultaneous parallel)</td>
+              <td>Serial-to-parallel bus conversion / output expansion</td>
+            </tr>
+            <tr id="row-PISO">
+              <td><strong>PISO</strong></td>
+              <td>74HC165 / 74HC166</td>
+              <td>1 clock pulse (<code>LOAD=0</code>)</td>
+              <td>3 extra pulses (<code>SHIFT=1</code>)</td>
+              <td>Parallel sensor/switch multiplexing to MCU</td>
+            </tr>
+            <tr id="row-PIPO">
+              <td><strong>PIPO</strong></td>
+              <td>74HC173 / 74HC374</td>
+              <td>1 clock pulse</td>
+              <td>0 extra (simultaneous parallel)</td>
+              <td>Synchronous register storage &amp; bus latching</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let arch = 'SISO'; // 'SISO' | 'SIPO' | 'PISO' | 'PIPO'
+    let q = [0, 0, 0, 0];
+    let din = 1;
+    let dBus = [1, 0, 1, 1];
+    let shiftLoad = 0; // 0 = LOAD, 1 = SHIFT (for PISO)
+    let clrActive = false;
+    let clkCount = 0;
+    let autoTimer = null;
+    let history = [];
+
+    const GUIDES = {
+      SISO: 'Toggle D_in and click Clock Pulse (↑) to shift bits sequentially from D0 to Q3 over 4 rising edges.',
+      SIPO: 'Shift 4 serial bits in via D_in; observe all four parallel outputs (Q0–Q3) updating simultaneously.',
+      PISO: 'Set SHIFT/LOAD̅ = 0 and pulse Clock once to capture D0–D3, then switch to SHIFT (1) to clock bits out serially at Q3.',
+      PIPO: 'Set parallel bits D0–D3 and apply 1 rising Clock Pulse (↑) to latch the entire 4-bit word directly to Q0–Q3.'
+    };
+
+    function recordHistory(evt) {
+      history.push({
+        evt,
+        cycle: clkCount,
+        din,
+        shiftLoad,
+        clr: clrActive ? 0 : 1,
+        q: [...q]
+      });
+      if (history.length > 12) history.shift();
+    }
+
+    function setArch(newArch) {
+      arch = newArch;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + newArch).classList.add('active');
+
+      document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('active-arch'));
+      document.getElementById('row-' + newArch).classList.add('active-arch');
+
+      const showSerial = (arch === 'SISO' || arch === 'SIPO');
+      const showParallel = (arch === 'PISO' || arch === 'PIPO');
+      const showMux = (arch === 'PISO');
+
+      document.getElementById('serial-controls').style.display = showSerial ? 'flex' : 'none';
+      document.getElementById('parallel-bus-wrap').style.display = showParallel ? 'flex' : 'none';
+      document.getElementById('mux-control-wrap').style.display = showMux ? 'flex' : 'none';
+      document.getElementById('parallel-controls').style.display = showParallel ? 'flex' : 'none';
+
+      document.getElementById('guide-text').textContent = GUIDES[arch];
+      document.getElementById('schematic-title').textContent =
+        `Gate-Level Cascaded D Flip-Flop Schematic — ${arch} Architecture`;
+
+      q = [0, 0, 0, 0];
+      clkCount = 0;
+      history = [];
+      recordHistory('INIT');
+      renderAll();
+    }
+
+    function toggleDin() {
+      din ^= 1;
+      const btn = document.getElementById('btn-din');
+      btn.textContent = `D_in = ${din}`;
+      btn.classList.toggle('low', din === 0);
+      renderAll();
+    }
+
+    function toggleMux() {
+      shiftLoad ^= 1;
+      const btn = document.getElementById('btn-mux');
+      btn.textContent = shiftLoad === 0
+        ? 'Mode: LOAD (0) — Parallel Capture'
+        : 'Mode: SHIFT (1) — Serial Shift Out';
+      renderAll();
+    }
+
+    function toggleD(idx) {
+      dBus[idx] ^= 1;
+      const btn = document.getElementById('d-' + idx);
+      btn.textContent = `D${idx}:${dBus[idx]}`;
+      btn.classList.toggle('on', dBus[idx] === 1);
+      renderAll();
+    }
+
+    function loadSerialWord() {
+      const word = [1, 1, 0, 1]; // Loads 1011 into Q0..Q3 after 4 clocks
+      let step = 0;
+      const timer = setInterval(() => {
+        din = word[step];
+        const btn = document.getElementById('btn-din');
+        btn.textContent = `D_in = ${din}`;
+        btn.classList.toggle('low', din === 0);
+        stepClock();
+        step++;
+        if (step >= word.length) clearInterval(timer);
+      }, 320);
+    }
+
+    function pulseClear() {
+      clrActive = true;
+      const btn = document.getElementById('btn-clr');
+      btn.classList.add('asserted');
+      q = [0, 0, 0, 0];
+      recordHistory('CLR');
+      renderAll();
+      setTimeout(() => {
+        clrActive = false;
+        btn.classList.remove('asserted');
+        renderAll();
+      }, 420);
+    }
+
+    function stepClock() {
+      if (arch === 'SISO' || arch === 'SIPO') {
+        q = [din, q[0], q[1], q[2]];
+      } else if (arch === 'PISO') {
+        if (shiftLoad === 0) {
+          q = [...dBus];
+        } else {
+          q = [0, q[0], q[1], q[2]];
+        }
+      } else if (arch === 'PIPO') {
+        q = [...dBus];
+      }
+      clkCount++;
+      recordHistory('CLK');
+      renderAll();
+    }
+
+    function toggleAuto() {
+      const btn = document.getElementById('btn-auto');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = 'Auto Clock: OFF';
+        btn.classList.remove('running');
+      } else {
+        btn.textContent = 'Auto Clock: ON';
+        btn.classList.add('running');
+        autoTimer = setInterval(stepClock, 900);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('state-readout').textContent = q.join('');
+      document.getElementById('clk-count').textContent = clkCount;
+      renderSchematic();
+      renderWaveform();
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematic-svg');
+      const HIGH = '#10b981';
+      const LOW = '#334155';
+      const MUX = '#f59e0b';
+      const xs = [165, 375, 585, 795];
+      let html = '';
+
+      // Common Clock Line
+      html += `<line x1="35" y1="225" x2="860" y2="225" stroke="#38bdf8" stroke-width="2" />`;
+      html += `<text x="35" y="217" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">CLK (↑)</text>`;
+
+      // Common Async CLR Line
+      const clrCol = clrActive ? '#f43f5e' : '#64748b';
+      html += `<line x1="35" y1="255" x2="880" y2="255" stroke="${clrCol}" stroke-width="1.8" stroke-dasharray="4,3" />`;
+      html += `<text x="35" y="248" fill="${clrCol}" font-family="monospace" font-size="11" font-weight="bold">CLR̅ = ${clrActive ? '0 (ACTIVE)' : '1'}</text>`;
+
+      // Serial Input Line for SISO & SIPO
+      if (arch === 'SISO' || arch === 'SIPO') {
+        const dinCol = din === 1 ? HIGH : LOW;
+        html += `<line x1="35" y1="100" x2="165" y2="100" stroke="${dinCol}" stroke-width="3" />`;
+        html += `<text x="35" y="92" fill="${dinCol}" font-family="monospace" font-size="12" font-weight="bold">D_in = ${din}</text>`;
+      }
+
+      // Mux Control Line for PISO
+      if (arch === 'PISO') {
+        html += `<line x1="35" y1="30" x2="830" y2="30" stroke="${MUX}" stroke-width="2" />`;
+        html += `<text x="35" y="23" fill="${MUX}" font-family="monospace" font-size="11" font-weight="bold">SHIFT / LOAD̅ = ${shiftLoad} (${shiftLoad === 0 ? 'PARALLEL LOAD' : 'SERIAL SHIFT'})</text>`;
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const x = xs[i];
+        const bit = q[i];
+        const dBit = dBus[i];
+        const wireCol = bit === 1 ? HIGH : LOW;
+        const dCol = dBit === 1 ? HIGH : LOW;
+
+        // Parallel Input Pin D_i for PISO & PIPO
+        if (arch === 'PIPO') {
+          html += `<line x1="${x - 35}" y1="100" x2="${x}" y2="100" stroke="${dCol}" stroke-width="3" />`;
+          html += `<text x="${x - 42}" y="92" fill="${dCol}" font-family="monospace" font-size="11" font-weight="bold">D${i}=${dBit}</text>`;
+        } else if (arch === 'PISO') {
+          // 2-to-1 Mux ahead of Flip-Flop
+          const mx = x - 48;
+          html += `<polygon points="${mx},68 ${mx + 26},78 ${mx + 26},122 ${mx},132" fill="#1e293b" stroke="${MUX}" stroke-width="2" />`;
+          html += `<text x="${mx + 13}" y="103" text-anchor="middle" fill="${MUX}" font-family="monospace" font-size="9" font-weight="bold">MUX</text>`;
+          // Mux Select tap
+          html += `<line x1="${mx + 13}" y1="30" x2="${mx + 13}" y2="73" stroke="${MUX}" stroke-width="1.8" />`;
+          // Parallel input D_i into Mux top port
+          html += `<line x1="${mx - 24}" y1="84" x2="${mx}" y2="84" stroke="${dCol}" stroke-width="2.5" />`;
+          html += `<text x="${mx - 28}" y="78" fill="${dCol}" font-family="monospace" font-size="10" font-weight="bold">D${i}=${dBit}</text>`;
+          // Mux output to FF D input
+          const activeMuxVal = shiftLoad === 0 ? dBit : (i === 0 ? 0 : q[i - 1]);
+          html += `<line x1="${mx + 26}" y1="100" x2="${x}" y2="100" stroke="${activeMuxVal === 1 ? HIGH : LOW}" stroke-width="3" />`;
+        }
+
+        // Flip-Flop Box
+        html += `<rect x="${x}" y="65" width="105" height="115" rx="6" fill="#1e293b" stroke="${wireCol}" stroke-width="2.5" />`;
+        html += `<text x="${x + 52}" y="85" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">FF${i}</text>`;
+        html += `<text x="${x + 10}" y="104" fill="#cbd5e1" font-family="monospace" font-size="12" font-weight="bold">D${i}</text>`;
+        html += `<text x="${x + 93}" y="104" text-anchor="end" fill="${wireCol}" font-family="monospace" font-size="12" font-weight="bold">Q${i}</text>`;
+
+        // Stored Value Badge
+        html += `<rect x="${x + 32}" y="108" width="40" height="34" rx="4" fill="${bit === 1 ? 'rgba(16,185,129,0.2)' : '#0f172a'}" stroke="${wireCol}" stroke-width="1.5" />`;
+        html += `<text x="${x + 52}" y="131" text-anchor="middle" fill="${bit === 1 ? HIGH : '#cbd5e1'}" font-family="monospace" font-size="17" font-weight="bold">${bit}</text>`;
+
+        // Clock & Clear Taps
+        html += `<polyline points="${x + 44},180 ${x + 52},170 ${x + 60},180" fill="none" stroke="#38bdf8" stroke-width="2" />`;
+        html += `<line x1="${x + 52}" y1="180" x2="${x + 52}" y2="225" stroke="#38bdf8" stroke-width="2" />`;
+        html += `<line x1="${x + 75}" y1="180" x2="${x + 75}" y2="255" stroke="${clrCol}" stroke-width="1.5" stroke-dasharray="3,2" />`;
+
+        // Inter-Stage Serial Routing (SISO, SIPO, PISO)
+        if (arch !== 'PIPO') {
+          if (i < 3) {
+            const targetX = arch === 'PISO' ? xs[i + 1] - 48 : xs[i + 1];
+            const targetY = arch === 'PISO' ? 116 : 100;
+            html += `<polyline points="${x + 105},100 ${x + 125},100 ${x + 125},${targetY} ${targetX},${targetY}" fill="none" stroke="${wireCol}" stroke-width="3" />`;
+          } else {
+            // Serial Output at Q3
+            html += `<line x1="${x + 105}" y1="100" x2="${x + 165}" y2="100" stroke="${wireCol}" stroke-width="3" />`;
+            html += `<rect x="${x + 135}" y="86" width="56" height="26" rx="4" fill="${bit === 1 ? HIGH : '#1e293b'}" />`;
+            html += `<text x="${x + 163}" y="103" text-anchor="middle" fill="${bit === 1 ? '#06281e' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="bold">OUT=${bit}</text>`;
+          }
+        }
+
+        // Parallel Output Pins (SIPO & PIPO)
+        if (arch === 'SIPO' || arch === 'PIPO') {
+          const tapX = x + 118;
+          if (arch === 'PIPO') {
+            html += `<line x1="${x + 105}" y1="100" x2="${tapX}" y2="100" stroke="${wireCol}" stroke-width="2.5" />`;
+          } else {
+            html += `<circle cx="${tapX}" cy="100" r="3.5" fill="${wireCol}" />`;
+          }
+          html += `<line x1="${tapX}" y1="100" x2="${tapX}" y2="258" stroke="${wireCol}" stroke-width="2.2" />`;
+          html += `<rect x="${tapX - 20}" y="258" width="40" height="22" rx="4" fill="${bit === 1 ? HIGH : '#1e293b'}" />`;
+          html += `<text x="${tapX}" y="273" text-anchor="middle" fill="${bit === 1 ? '#06281e' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="bold">Q${i}=${bit}</text>`;
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function renderWaveform() {
+      const svg = document.getElementById('waveform-svg');
+      const ctrlLabel = (arch === 'PISO') ? 'SH/LD̅' : 'D_in';
+      const rows = ['CLK', ctrlLabel, 'Q0', 'Q1', 'Q2', 'Q3'];
+      const startX = 85;
+      const stepW = 74;
+      const rowH = 44;
+      let html = '';
+
+      for (let c = 0; c < 12; c++) {
+        const x = startX + c * stepW;
+        html += `<line x1="${x}" y1="18" x2="${x}" y2="285" stroke="#1e293b" stroke-width="1" />`;
+        if (history[c]) {
+          html += `<text x="${x + stepW / 2}" y="12" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">T${history[c].cycle}</text>`;
+        }
+      }
+
+      rows.forEach((label, rIdx) => {
+        const baseY = 22 + rIdx * rowH;
+        const yHigh = baseY + 6;
+        const yLow = baseY + 28;
+
+        const col = label === 'CLK' ? '#38bdf8' : (rIdx === 1) ? '#f59e0b' : '#10b981';
+        html += `<text x="12" y="${baseY + 21}" fill="${col}" font-family="monospace" font-size="12" font-weight="bold">${label}</text>`;
+        html += `<line x1="${startX}" y1="${baseY + 34}" x2="${startX + 12 * stepW}" y2="${baseY + 34}" stroke="#1e293b" stroke-width="1" />`;
+
+        if (history.length === 0) return;
+
+        let pathD = '';
+        history.forEach((h, idx) => {
+          const x0 = startX + idx * stepW;
+          const xMid = x0 + stepW * 0.45;
+          const x1 = x0 + stepW;
+
+          if (label === 'CLK') {
+            if (idx === 0) pathD += `M ${x0},${yLow} `;
+            if (h.evt === 'CLK') {
+              pathD += `L ${x0},${yLow} L ${x0},${yHigh} L ${xMid},${yHigh} L ${xMid},${yLow} L ${x1},${yLow} `;
+            } else {
+              pathD += `L ${x1},${yLow} `;
+            }
+          } else if (rIdx === 1) {
+            const val = arch === 'PISO' ? h.shiftLoad : h.din;
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          } else {
+            const val = h.q[rIdx - 2];
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          }
+        });
+
+        html += `<path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.3" />`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    // Initialize
+    setArch('SISO');
+  </script>
+</body>
+</html>

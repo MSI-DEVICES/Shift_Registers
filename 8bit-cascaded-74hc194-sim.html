@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8-Bit Multi-Chip Cascading: Dual 74HC194 Universal Shift Registers — HND Electronic Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    main {
+      padding: 1.5rem 1.5rem 0;
+    }
+
+    /* Controls Grid */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .group-label {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-right: 0.25rem;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s;
+    }
+
+    .btn:hover { border-color: var(--blue); }
+
+    .mode-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-clock {
+      background: var(--emerald);
+      color: #06281e;
+      border-color: var(--emerald);
+    }
+    .btn-clock:hover { background: #34d399; }
+
+    .btn-auto {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+    .btn-auto.running {
+      background: var(--blue);
+      color: #0b1120;
+    }
+
+    .btn-clr {
+      color: var(--red);
+      border-color: var(--red);
+    }
+    .btn-clr.asserted {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-serial {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    .btn-serial.high {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Parallel 8-Bit Input Bus */
+    .bus-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .bit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .bit-pill {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.3rem 0.55rem;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid #475569;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bit-pill.on {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.15);
+      font-weight: 700;
+    }
+
+    /* Live Byte & Arithmetic Readout Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tele-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      font-family: var(--mono);
+    }
+
+    .tele-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .tele-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .tele-sub {
+      font-size: 0.78rem;
+      color: var(--amber);
+      display: block;
+      margin-top: 0.2rem;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .schematic-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Lower Grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 940px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    .waveform-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--blue);
+      padding: 0.55rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.5rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    tr.active-row {
+      background: rgba(16, 185, 129, 0.22) !important;
+      font-weight: 700;
+    }
+
+    tr.active-row td { color: #fff; }
+
+    /* Theory Cards */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .theory-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .theory-card h3 {
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .theory-card p, .theory-card li {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .theory-card ul {
+      margin-left: 1.15rem;
+      margin-top: 0.4rem;
+    }
+
+    code {
+      font-family: var(--mono);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="top-nav">
+        <a href="index.html" class="back-link">&larr; Back to Shift Register Unit Index</a>
+        <span class="badge">HND Electronic Engineering &bull; Lab 5</span>
+      </div>
+      <h1>8-Bit Multi-Chip Cascading: Dual 74HC194 Universal Shift Registers</h1>
+      <p class="subtitle">
+        Inter-Chip Daisy-Chain Bus Wiring (Q3 &rarr; DSR &amp; Q4 &rarr; DSL), Shared Synchronous Control &amp; Arithmetic Bit-Shift Scaling
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Master Controls -->
+    <div class="controls-panel">
+      <div class="controls-row">
+        <div class="control-group">
+          <span class="group-label">Mode (S1, S0):</span>
+          <button class="btn mode-btn" id="mode-00" onclick="setMode(0,0)">00: Hold</button>
+          <button class="btn mode-btn active" id="mode-01" onclick="setMode(0,1)">01: Shift Right (Q0&rarr;Q7)</button>
+          <button class="btn mode-btn" id="mode-10" onclick="setMode(1,0)">10: Shift Left (Q7&rarr;Q0)</button>
+          <button class="btn mode-btn" id="mode-11" onclick="setMode(1,1)">11: Parallel Load</button>
+        </div>
+
+        <div class="control-group">
+          <button class="btn btn-clock" onclick="stepClock()">&#9654; Shared CLK (&uarr;)</button>
+          <button class="btn btn-auto" id="btn-auto" onclick="toggleAuto()">Auto Clock: OFF</button>
+          <button class="btn btn-clr" id="btn-clr" onclick="pulseClear()">Async CLR&#773; = 0</button>
+        </div>
+      </div>
+
+      <div class="bus-bar">
+        <div class="control-group">
+          <span class="group-label">Serial Inputs:</span>
+          <button class="btn btn-serial high" id="btn-dsr" onclick="toggleDSR()">D<sub>SR</sub> (IC1 In) = 1</button>
+          <button class="btn btn-serial" id="btn-dsl" onclick="toggleDSL()">D<sub>SL</sub> (IC2 In) = 0</button>
+        </div>
+
+        <div class="bit-pills">
+          <span class="group-label">Parallel Bus (D0..D7):</span>
+          <button class="bit-pill on" id="d-0" onclick="toggleD(0)">D0:1</button>
+          <button class="bit-pill" id="d-1" onclick="toggleD(1)">D1:0</button>
+          <button class="bit-pill on" id="d-2" onclick="toggleD(2)">D2:1</button>
+          <button class="bit-pill" id="d-3" onclick="toggleD(3)">D3:0</button>
+          <span style="color:#475569;">|</span>
+          <button class="bit-pill" id="d-4" onclick="toggleD(4)">D4:0</button>
+          <button class="bit-pill on" id="d-5" onclick="toggleD(5)">D5:1</button>
+          <button class="bit-pill" id="d-6" onclick="toggleD(6)">D6:0</button>
+          <button class="bit-pill" id="d-7" onclick="toggleD(7)">D7:0</button>
+          <button class="btn" style="padding:0.3rem 0.6rem; font-size:0.78rem;" onclick="loadPresetByte()">Preset 0x25</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Byte & Arithmetic Telemetry -->
+    <div class="telemetry-strip">
+      <div class="tele-card">
+        <span class="tele-label">8-Bit Register Word (Q7 MSB &rarr; Q0 LSB)</span>
+        <span class="tele-val" id="tele-bin">0000 0000</span>
+        <span class="tele-sub" id="tele-nibbles">Upper (IC2): 0000 | Lower (IC1): 0000</span>
+      </div>
+
+      <div class="tele-card">
+        <span class="tele-label">Hexadecimal &amp; Unsigned Decimal</span>
+        <span class="tele-val" id="tele-hex">0x00 (0)</span>
+        <span class="tele-sub" id="tele-cycles">Clock Cycles Executed: 0</span>
+      </div>
+
+      <div class="tele-card">
+        <span class="tele-label">Inter-Chip Daisy-Chain Bridge Status</span>
+        <span class="tele-val" id="tele-bridge" style="color:#38bdf8;">Q3(0) &rarr; DSR(IC2)</span>
+        <span class="tele-sub" id="tele-bridge-sub">Active during Shift Right (S1=0, S0=1)</span>
+      </div>
+
+      <div class="tele-card">
+        <span class="tele-label">Arithmetic Shift Operation (Unsigned)</span>
+        <span class="tele-val" id="tele-arith" style="color:#f59e0b;">Ready</span>
+        <span class="tele-sub" id="tele-arith-sub">Shift Left = &times;2 | Shift Right = &divide;2</span>
+      </div>
+    </div>
+
+    <!-- Dual-IC Cascaded Schematic -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Dual-74HC194 8-Bit Cascaded Hardware Block &amp; Inter-Chip Bus Schematic</h2>
+        <div class="legend">
+          <span><span class="dot" style="background:#10b981;"></span>Logic High (1)</span>
+          <span><span class="dot" style="background:#475569;"></span>Logic Low (0)</span>
+          <span><span class="dot" style="background:#38bdf8;"></span>Daisy-Chain Cascade Wire</span>
+          <span><span class="dot" style="background:#f59e0b;"></span>Shared Control Bus</span>
+        </div>
+      </div>
+
+      <div class="schematic-wrap">
+        <svg id="cascade-svg" viewBox="0 0 1060 330" width="1060" height="330"></svg>
+      </div>
+    </div>
+
+    <!-- Lower Grid: Waveform + Truth Table -->
+    <div class="lower-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>8-Bit Logic Analyzer Timing Diagram (Last 12 Events)</h2>
+        </div>
+        <div class="waveform-wrap">
+          <svg id="waveform-svg" viewBox="0 0 650 320" width="650" height="320"></svg>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>Cascaded Dual-74HC194 Function Table</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>CLR&#773;</th>
+              <th>S1</th>
+              <th>S0</th>
+              <th>CLK</th>
+              <th>8-Bit Cascaded Behavior</th>
+            </tr>
+          </thead>
+          <tbody id="truth-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HND Lecture Notes -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>HND Electronic Engineering — Multi-Chip Word Expansion &amp; Arithmetic Scaling Notes</h2>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h3>1. Bidirectional Inter-Chip Daisy-Chaining</h3>
+          <p>
+            To expand two 4-bit <code>74HC194</code> ICs into an 8-bit bidirectional register (<code>Q0</code> LSB to <code>Q7</code> MSB):
+          </p>
+          <ul>
+            <li><strong>Shift Right Link:</strong> Connect <code>Q3</code> of IC1 (Lower Nibble) to <code>D<sub>SR</sub></code> of IC2 (Upper Nibble).</li>
+            <li><strong>Shift Left Link:</strong> Connect <code>Q0</code> of IC2 (bit <code>Q4</code>) back to <code>D<sub>SL</sub></code> of IC1 (Lower Nibble).</li>
+            <li><strong>Shared Control Bus:</strong> Tie <code>CLK</code>, <code>S1</code>, <code>S0</code>, and <code>CLR&#773;</code> in parallel across both chips for zero-skew synchronous operation.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>2. Arithmetic Scaling by Powers of 2</h3>
+          <p>
+            In ALU and DSP hardware, shifting an 8-bit unsigned integer performs single-cycle multiplication or division without full adder arrays:
+          </p>
+          <ul>
+            <li><strong>Shift Toward MSB (<code>Q0 &rarr; Q7</code>):</strong> Multiplies unsigned value by <code>2<sup>1</sup></code> (if shifted-out MSB is <code>0</code>; otherwise arithmetic overflow occurs).</li>
+            <li><strong>Shift Toward LSB (<code>Q7 &rarr; Q0</code>):</strong> Performs integer division by <code>2<sup>1</sup></code>, truncating the shifted-out LSB remainder.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>3. Fan-Out &amp; Clock Distribution Limits</h3>
+          <p>
+            When cascading 4 or more shift register packages (16-bit or 32-bit buses), the shared <code>CLK</code>, <code>S1</code>, and <code>S0</code> lines experience increased capacitive loading.
+          </p>
+          <ul>
+            <li>Exceeding maximum DC/AC fan-out slows rising edge slew rates, risking setup/hold violations.</li>
+            <li>Industrial designs buffer shared clock lines using non-inverting Schmitt-trigger clock drivers (e.g., <code>74HC244</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Bit ordering: q[0] = Q0 (IC1 LSB) ... q[3] = Q3 (IC1 MSB), q[4] = Q4 (IC2 LSB) ... q[7] = Q7 (IC2 MSB)
+    let q = [1, 0, 1, 0, 0, 1, 0, 0]; // Initial 0x25 (0010 0101)
+    let dBus = [1, 0, 1, 0, 0, 1, 0, 0];
+    let s1 = 0;
+    let s0 = 1; // Default: Shift Right (Q0 -> Q7)
+    let dsr = 1;
+    let dsl = 0;
+    let clrAsserted = false;
+    let cycles = 0;
+    let autoTimer = null;
+    let history = [];
+    let lastArithMsg = 'Initialized 0x25 (37)';
+    let lastArithSub = 'Select a mode and pulse CLK';
+
+    function recordHistory(evtType) {
+      history.push({
+        evt: evtType,
+        clr: clrAsserted ? 0 : 1,
+        s1,
+        s0,
+        q: [...q]
+      });
+      if (history.length > 12) history.shift();
+    }
+
+    function setMode(newS1, newS0) {
+      s1 = newS1;
+      s0 = newS0;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`mode-${s1}${s0}`).classList.add('active');
+      renderAll();
+    }
+
+    function toggleDSR() {
+      dsr ^= 1;
+      const btn = document.getElementById('btn-dsr');
+      btn.textContent = `D_SR (IC1 In) = ${dsr}`;
+      btn.classList.toggle('high', dsr === 1);
+      renderAll();
+    }
+
+    function toggleDSL() {
+      dsl ^= 1;
+      const btn = document.getElementById('btn-dsl');
+      btn.textContent = `D_SL (IC2 In) = ${dsl}`;
+      btn.classList.toggle('high', dsl === 1);
+      renderAll();
+    }
+
+    function toggleD(idx) {
+      dBus[idx] ^= 1;
+      const btn = document.getElementById('d-' + idx);
+      btn.textContent = `D${idx}:${dBus[idx]}`;
+      btn.classList.toggle('on', dBus[idx] === 1);
+      renderAll();
+    }
+
+    function loadPresetByte() {
+      // 0x25 = 0010 0101 -> D0=1, D2=1, D5=1
+      dBus = [1, 0, 1, 0, 0, 1, 0, 0];
+      for (let i = 0; i < 8; i++) {
+        const btn = document.getElementById('d-' + i);
+        btn.textContent = `D${i}:${dBus[i]}`;
+        btn.classList.toggle('on', dBus[i] === 1);
+      }
+      setMode(1, 1);
+      stepClock();
+    }
+
+    function pulseClear() {
+      clrAsserted = true;
+      const btn = document.getElementById('btn-clr');
+      btn.classList.add('asserted');
+      q = [0, 0, 0, 0, 0, 0, 0, 0];
+      lastArithMsg = 'Async Clear -> 0x00 (0)';
+      lastArithSub = 'CLR̅ = 0 forced all 8 flip-flops to 0';
+      recordHistory('CLR');
+      renderAll();
+
+      setTimeout(() => {
+        clrAsserted = false;
+        btn.classList.remove('asserted');
+        renderAll();
+      }, 450);
+    }
+
+    function getUnsignedVal(bits) {
+      let val = 0;
+      for (let i = 0; i < 8; i++) {
+        val += bits[i] * (1 << i);
+      }
+      return val;
+    }
+
+    function stepClock() {
+      const prevVal = getUnsignedVal(q);
+
+      if (s1 === 0 && s0 === 0) {
+        // Hold
+        lastArithMsg = `Hold: ${prevVal} (No Change)`;
+        lastArithSub = 'S1=0, S0=0 recirculates Qn -> Dn';
+      } else if (s1 === 0 && s0 === 1) {
+        // Shift Right (Q0 -> Q7, toward MSB)
+        const msbOut = q[7];
+        q = [dsr, q[0], q[1], q[2], q[3], q[4], q[5], q[6]];
+        const newVal = getUnsignedVal(q);
+        if (dsr === 0 && msbOut === 0) {
+          lastArithMsg = `${prevVal} × 2 = ${newVal}`;
+          lastArithSub = 'Logical Shift toward MSB (Multiply by 2)';
+        } else if (dsr === 0 && msbOut === 1) {
+          lastArithMsg = `${prevVal} → ${newVal} (OVERFLOW)`;
+          lastArithSub = 'MSB=1 shifted out of Q7 (>255 overflow)';
+        } else {
+          lastArithMsg = `Shifted DSR=1 → ${newVal}`;
+          lastArithSub = `Bit Q3 cascaded into IC2 DSR`;
+        }
+      } else if (s1 === 1 && s0 === 0) {
+        // Shift Left (Q7 -> Q0, toward LSB)
+        const lsbOut = q[0];
+        q = [q[1], q[2], q[3], q[4], q[5], q[6], q[7], dsl];
+        const newVal = getUnsignedVal(q);
+        if (dsl === 0) {
+          lastArithMsg = `${prevVal} ÷ 2 = ${newVal} (Rem ${lsbOut})`;
+          lastArithSub = 'Logical Shift toward LSB (Integer Divide by 2)';
+        } else {
+          lastArithMsg = `Shifted DSL=1 → ${newVal}`;
+          lastArithSub = `Bit Q4 cascaded into IC1 DSL`;
+        }
+      } else if (s1 === 1 && s0 === 1) {
+        // Parallel Load
+        q = [...dBus];
+        const newVal = getUnsignedVal(q);
+        lastArithMsg = `Loaded Byte: ${newVal}`;
+        lastArithSub = 'Synchronous capture of D0..D7';
+      }
+
+      cycles++;
+      recordHistory('CLK');
+      renderAll();
+    }
+
+    function toggleAuto() {
+      const btn = document.getElementById('btn-auto');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = 'Auto Clock: OFF';
+        btn.classList.remove('running');
+      } else {
+        btn.textContent = 'Auto Clock: ON';
+        btn.classList.add('running');
+        autoTimer = setInterval(stepClock, 950);
+      }
+    }
+
+    function renderAll() {
+      updateTelemetry();
+      renderCascadeSchematic();
+      renderWaveform();
+      renderTruthTable();
+    }
+
+    function updateTelemetry() {
+      const upperBits = [q[7], q[6], q[5], q[4]].join('');
+      const lowerBits = [q[3], q[2], q[1], q[0]].join('');
+      const val = getUnsignedVal(q);
+      const hex = val.toString(16).toUpperCase().padStart(2, '0');
+
+      document.getElementById('tele-bin').textContent = `${upperBits} ${lowerBits}`;
+      document.getElementById('tele-nibbles').textContent = `Upper (IC2): ${upperBits} | Lower (IC1): ${lowerBits}`;
+      document.getElementById('tele-hex').textContent = `0x${hex} (${val})`;
+      document.getElementById('tele-cycles').textContent = `Clock Cycles Executed: ${cycles}`;
+
+      const bridgeEl = document.getElementById('tele-bridge');
+      const bridgeSubEl = document.getElementById('tele-bridge-sub');
+
+      if (s1 === 0 && s0 === 1) {
+        bridgeEl.textContent = `Q3(${q[3]}) → DSR(IC2)`;
+        bridgeEl.style.color = '#10b981';
+        bridgeSubEl.textContent = 'Forward Cascade Active (Lower → Upper)';
+      } else if (s1 === 1 && s0 === 0) {
+        bridgeEl.textContent = `Q4(${q[4]}) → DSL(IC1)`;
+        bridgeEl.style.color = '#38bdf8';
+        bridgeSubEl.textContent = 'Reverse Cascade Active (Upper → Lower)';
+      } else {
+        bridgeEl.textContent = 'Bridge Idle (Hold / Load)';
+        bridgeEl.style.color = '#94a3b8';
+        bridgeSubEl.textContent = 'Inter-chip serial lines bypassed';
+      }
+
+      document.getElementById('tele-arith').textContent = lastArithMsg;
+      document.getElementById('tele-arith-sub').textContent = lastArithSub;
+    }
+
+    function renderCascadeSchematic() {
+      const svg = document.getElementById('cascade-svg');
+      const HIGH = '#10b981';
+      const LOW = '#475569';
+      const BRIDGE_R = '#10b981';
+      const BRIDGE_L = '#38bdf8';
+      const BUS = '#f59e0b';
+
+      let html = '';
+
+      // IC1 (Lower Nibble Q0..Q3) Container
+      html += `<rect x="85" y="25" width="400" height="215" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2" />`;
+      html += `<text x="285" y="48" text-anchor="middle" fill="#fff" font-family="monospace" font-size="13" font-weight="bold">IC1: 74HC194 (LOWER NIBBLE: Q0–Q3)</text>`;
+
+      // IC2 (Upper Nibble Q4..Q7) Container
+      html += `<rect x="575" y="25" width="400" height="215" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2" />`;
+      html += `<text x="775" y="48" text-anchor="middle" fill="#fff" font-family="monospace" font-size="13" font-weight="bold">IC2: 74HC194 (UPPER NIBBLE: Q4–Q7)</text>`;
+
+      // External DSR into IC1
+      const dsrCol = dsr === 1 ? HIGH : LOW;
+      html += `<line x1="15" y1="115" x2="85" y2="115" stroke="${dsrCol}" stroke-width="3" />`;
+      html += `<text x="15" y="107" fill="${dsrCol}" font-family="monospace" font-size="11" font-weight="bold">DSR=${dsr}</text>`;
+
+      // External DSL into IC2
+      const dslCol = dsl === 1 ? HIGH : LOW;
+      html += `<line x1="975" y1="155" x2="1045" y2="155" stroke="${dslCol}" stroke-width="3" />`;
+      html += `<text x="985" y="147" fill="${dslCol}" font-family="monospace" font-size="11" font-weight="bold">DSL=${dsl}</text>`;
+
+      // Inter-Chip Daisy-Chain Wire 1: Q3 (IC1) -> DSR (IC2) at y=115
+      const rightActive = (s1 === 0 && s0 === 1);
+      const q3Col = q[3] === 1 ? BRIDGE_R : LOW;
+      html += `<line x1="485" y1="115" x2="575" y2="115" stroke="${rightActive ? q3Col : '#334155'}" stroke-width="${rightActive ? 3.5 : 2}" stroke-dasharray="${rightActive ? 'none' : '4,3'}" />`;
+      html += `<polygon points="568,110 576,115 568,120" fill="${rightActive ? q3Col : '#334155'}" />`;
+      html += `<text x="530" y="106" text-anchor="middle" fill="${rightActive ? '#10b981' : '#64748b'}" font-family="monospace" font-size="10" font-weight="bold">Q3→DSR</text>`;
+
+      // Inter-Chip Daisy-Chain Wire 2: Q4 (IC2 Q0) -> DSL (IC1) at y=155
+      const leftActive = (s1 === 1 && s0 === 0);
+      const q4Col = q[4] === 1 ? BRIDGE_L : LOW;
+      html += `<line x1="485" y1="155" x2="575" y2="155" stroke="${leftActive ? q4Col : '#334155'}" stroke-width="${leftActive ? 3.5 : 2}" stroke-dasharray="${leftActive ? 'none' : '4,3'}" />`;
+      html += `<polygon points="492,150 484,155 492,160" fill="${leftActive ? q4Col : '#334155'}" />`;
+      html += `<text x="530" y="170" text-anchor="middle" fill="${leftActive ? '#38bdf8' : '#64748b'}" font-family="monospace" font-size="10" font-weight="bold">DSL←Q4</text>`;
+
+      // Draw 4 Flip-Flop cells inside IC1 and 4 inside IC2
+      const ic1X = [105, 198, 291, 384];
+      const ic2X = [595, 688, 781, 874];
+
+      for (let i = 0; i < 8; i++) {
+        const x = i < 4 ? ic1X[i] : ic2X[i - 4];
+        const bit = q[i];
+        const dBit = dBus[i];
+        const col = bit === 1 ? HIGH : LOW;
+
+        // Parallel D_i input stub at top of cell
+        html += `<line x1="${x + 40}" y1="62" x2="${x + 40}" y2="85" stroke="${dBit === 1 ? HIGH : LOW}" stroke-width="2" />`;
+        html += `<text x="${x + 40}" y="72" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10">D${i}:${dBit}</text>`;
+
+        // Cell Box
+        html += `<rect x="${x}" y="85" width="80" height="95" rx="5" fill="#0f172a" stroke="${col}" stroke-width="2.2" />`;
+        html += `<text x="${x + 40}" y="105" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">Q${i}</text>`;
+        html += `<text x="${x + 40}" y="142" text-anchor="middle" fill="${bit === 1 ? HIGH : '#cbd5e1'}" font-family="monospace" font-size="20" font-weight="bold">${bit}</text>`;
+        html += `<text x="${x + 40}" y="168" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">2^${i}</text>`;
+
+        // Output Pin Tap below IC
+        html += `<line x1="${x + 40}" y1="180" x2="${x + 40}" y2="215" stroke="${col}" stroke-width="2.5" />`;
+        html += `<rect x="${x + 18}" y="206" width="44" height="20" rx="4" fill="${bit === 1 ? HIGH : '#0f172a'}" stroke="${col}" />`;
+        html += `<text x="${x + 40}" y="220" text-anchor="middle" fill="${bit === 1 ? '#06281e' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="bold">Q${i}=${bit}</text>`;
+      }
+
+      // Shared Synchronous Control Bus along bottom (y=275..310)
+      html += `<rect x="85" y="262" width="890" height="54" rx="6" fill="rgba(245,158,11,0.06)" stroke="#334155" />`;
+      html += `<text x="100" y="283" fill="${BUS}" font-family="monospace" font-size="11" font-weight="bold">SHARED SYNCHRONOUS BUS (Tied in Parallel to IC1 &amp; IC2):</text>`;
+      html += `<text x="100" y="303" fill="#cbd5e1" font-family="monospace" font-size="12">CLK: Rising Edge (↑)   |   S1 = ${s1}, S0 = ${s0}   |   CLR̅ = ${clrAsserted ? '0 (ACTIVE RESET)' : '1 (Inactive)'}</text>`;
+
+      // Bus vertical taps to IC1 and IC2
+      html += `<line x1="285" y1="240" x2="285" y2="262" stroke="${BUS}" stroke-width="2.5" />`;
+      html += `<line x1="775" y1="240" x2="775" y2="262" stroke="${BUS}" stroke-width="2.5" />`;
+
+      svg.innerHTML = html;
+    }
+
+    function renderWaveform() {
+      const svg = document.getElementById('waveform-svg');
+      const rows = ['CLK', 'CLR̅', 'Q0 (LSB)', 'Q3 (IC1)', 'Q4 (IC2)', 'Q7 (MSB)'];
+      const startX = 85;
+      const stepW = 45;
+      const rowH = 47;
+      let html = '';
+
+      for (let c = 0; c < 12; c++) {
+        const x = startX + c * stepW;
+        html += `<line x1="${x}" y1="15" x2="${x}" y2="300" stroke="#1e293b" stroke-width="1" />`;
+      }
+
+      rows.forEach((label, rIdx) => {
+        const baseY = 18 + rIdx * rowH;
+        const yHigh = baseY + 6;
+        const yLow = baseY + 30;
+
+        const col = label === 'CLK' ? '#38bdf8' : label === 'CLR̅' ? '#f43f5e' : (label.includes('Q3') || label.includes('Q4')) ? '#f59e0b' : '#10b981';
+        html += `<text x="8" y="${baseY + 22}" fill="${col}" font-family="monospace" font-size="11" font-weight="bold">${label}</text>`;
+        html += `<line x1="${startX}" y1="${baseY + 38}" x2="${startX + 12 * stepW}" y2="${baseY + 38}" stroke="#1e293b" stroke-width="1" />`;
+
+        if (history.length === 0) return;
+
+        let pathD = '';
+        history.forEach((h, idx) => {
+          const x0 = startX + idx * stepW;
+          const xMid = x0 + stepW * 0.45;
+          const x1 = x0 + stepW;
+
+          if (label === 'CLK') {
+            if (idx === 0) pathD += `M ${x0},${yLow} `;
+            if (h.evt === 'CLK') {
+              pathD += `L ${x0},${yLow} L ${x0},${yHigh} L ${xMid},${yHigh} L ${xMid},${yLow} L ${x1},${yLow} `;
+            } else {
+              pathD += `L ${x1},${yLow} `;
+            }
+          } else if (label === 'CLR̅') {
+            if (idx === 0) pathD += `M ${x0},${yHigh} `;
+            if (h.evt === 'CLR') {
+              pathD += `L ${x0},${yHigh} L ${x0},${yLow} L ${xMid},${yLow} L ${xMid},${yHigh} L ${x1},${yHigh} `;
+            } else {
+              pathD += `L ${x1},${yHigh} `;
+            }
+          } else {
+            const bitIdx = label.includes('Q0') ? 0 : label.includes('Q3') ? 3 : label.includes('Q4') ? 4 : 7;
+            const val = h.q[bitIdx];
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          }
+        });
+
+        html += `<path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.2" />`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function renderTruthTable() {
+      const rows = [
+        { clr: '0', s1: 'X', s0: 'X', clk: 'X', desc: 'Async Clear: Q0..Q7 = 0000 0000', active: clrAsserted },
+        { clr: '1', s1: '0', s0: '0', clk: '↑', desc: 'Hold / Inhibit (No Change)', active: !clrAsserted && s1 === 0 && s0 === 0 },
+        { clr: '1', s1: '0', s0: '1', clk: '↑', desc: 'Shift Right (DSR→Q0, Q3→Q4 cascade)', active: !clrAsserted && s1 === 0 && s0 === 1 },
+        { clr: '1', s1: '1', s0: '0', clk: '↑', desc: 'Shift Left (DSL→Q7, Q4→Q3 cascade)', active: !clrAsserted && s1 === 1 && s0 === 0 },
+        { clr: '1', s1: '1', s0: '1', clk: '↑', desc: 'Parallel Load: D0..D7 → Q0..Q7', active: !clrAsserted && s1 === 1 && s0 === 1 }
+      ];
+
+      let html = '';
+      rows.forEach(r => {
+        html += `
+          <tr class="${r.active ? 'active-row' : ''}">
+            <td>${r.clr}</td>
+            <td>${r.s1}</td>
+            <td>${r.s0}</td>
+            <td>${r.clk}</td>
+            <td style="text-align:left;">${r.desc}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('truth-body').innerHTML = html;
+    }
+
+    // Initialize
+    recordHistory('INIT');
+    renderAll();
+  </script>
+</body>
+</html>

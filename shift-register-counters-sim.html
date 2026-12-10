@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shift Register Counters: Ring, Johnson &amp; LFSR Architectures — HND Electronic Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --slate-low: #334155;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    main {
+      padding: 1.5rem 1.5rem 0;
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--emerald);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--emerald);
+      color: #fff;
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+
+    .tab-btn .tab-title {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .tab-btn .tab-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--emerald);
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s;
+    }
+
+    .btn-clock {
+      background: var(--emerald);
+      color: #06281e;
+    }
+    .btn-clock:hover { background: #34d399; }
+
+    .btn-auto {
+      background: var(--surface-alt);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+    .btn-auto.running {
+      background: var(--blue);
+      color: #0b1120;
+    }
+
+    .btn-seed {
+      background: var(--surface-alt);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+    .btn-seed:hover { background: rgba(245, 158, 11, 0.15); }
+
+    .btn-clear {
+      background: var(--surface-alt);
+      color: var(--red);
+      border-color: var(--red);
+    }
+    .btn-clear:hover { background: rgba(244, 63, 94, 0.15); }
+
+    .status-readout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      background: var(--surface-alt);
+      padding: 0.55rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .status-readout span strong {
+      color: var(--emerald);
+    }
+
+    .lockout-warning {
+      color: var(--red) !important;
+      font-weight: 700;
+    }
+
+    /* Section Containers */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Schematic SVG Container */
+    .schematic-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Two-Column Lower Layout */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 920px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Logic Analyzer Canvas */
+    .waveform-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+
+    /* State Transition Table */
+    .table-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--emerald);
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    td {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    tr.active-row {
+      background: rgba(16, 185, 129, 0.22) !important;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    tr.active-row td {
+      color: #fff;
+    }
+
+    tr.lockout-row {
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    tr.lockout-row td.state-type {
+      color: var(--red);
+    }
+
+    tr.valid-row td.state-type {
+      color: var(--emerald);
+    }
+
+    /* Manual Bit Toggle Pills */
+    .bit-toggles {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .bit-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .bit-btn.high {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Theory Notes */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .theory-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .theory-card h3 {
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .theory-card p, .theory-card li {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .theory-card ul {
+      margin-left: 1.15rem;
+      margin-top: 0.4rem;
+    }
+
+    code {
+      font-family: var(--mono);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="top-nav">
+        <a href="index.html" class="back-link">&larr; Back to Shift Register Unit Index</a>
+        <span class="badge">HND Electronic Engineering &bull; Lab 3</span>
+      </div>
+      <h1>Shift Register Counters: Ring, Johnson &amp; LFSR Architectures</h1>
+      <p class="subtitle">
+        Interactive Gate-Level Feedback Topology, State Transition Analysis &amp; 12-Cycle Logic Analyzer Simulation
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Mode Tabs -->
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tab-ring" onclick="setMode('ring')">
+        <span class="tab-title">1. 4-Bit Ring Counter</span>
+        <span class="tab-meta">Feedback: Q3 &rarr; D0 &bull; Modulo-4 (One-Hot)</span>
+      </button>
+      <button class="tab-btn" id="tab-johnson" onclick="setMode('johnson')">
+        <span class="tab-title">2. 4-Bit Johnson (Twisted Ring)</span>
+        <span class="tab-meta">Feedback: Q3&#773; &rarr; D0 &bull; Modulo-8 (2n States)</span>
+      </button>
+      <button class="tab-btn" id="tab-lfsr" onclick="setMode('lfsr')">
+        <span class="tab-title">3. 4-Bit Maximal-Length LFSR</span>
+        <span class="tab-meta">Feedback: Q3 &oplus; Q2 &rarr; D0 &bull; Modulo-15 PRBS</span>
+      </button>
+    </div>
+
+    <!-- Master Controls -->
+    <div class="controls-panel">
+      <div class="control-group">
+        <button class="btn btn-clock" onclick="stepClock()">&#9654; Clock Pulse (&uarr;)</button>
+        <button class="btn btn-auto" id="btn-auto" onclick="toggleAuto()">Auto Clock: OFF</button>
+        <button class="btn btn-seed" onclick="loadSeed()">Preset Valid Seed</button>
+        <button class="btn btn-clear" onclick="clearAll()">Async Clear (0000)</button>
+      </div>
+
+      <div class="status-readout">
+        <span>State: <strong id="readout-bin">1000</strong> (<strong id="readout-hex">0x8</strong>)</span>
+        <span>Next D<sub>0</sub>: <strong id="readout-fb">0</strong></span>
+        <span>Cycle: <strong id="readout-cycle">0</strong></span>
+        <span id="readout-status">Status: <strong>Valid Sequence</strong></span>
+      </div>
+    </div>
+
+    <!-- Gate-Level Schematic -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 id="schematic-title">Gate-Level Cascaded D Flip-Flop Schematic — 4-Bit Ring Counter (Q3 &rarr; D0)</h2>
+        <div class="legend">
+          <span><span class="dot" style="background:#10b981;"></span>Logic High (1)</span>
+          <span><span class="dot" style="background:#334155;"></span>Logic Low (0)</span>
+          <span><span class="dot" style="background:#f59e0b;"></span>Feedback Path</span>
+        </div>
+      </div>
+
+      <div class="schematic-wrap">
+        <svg id="schematic-svg" viewBox="0 0 980 285" width="980" height="285"></svg>
+      </div>
+
+      <div class="bit-toggles">
+        <span>Fault Injection / Manual Flip-Flop Override (Test Lockout States):</span>
+        <button class="bit-btn" id="tog-0" onclick="toggleBit(0)">Q0: 1</button>
+        <button class="bit-btn" id="tog-1" onclick="toggleBit(1)">Q1: 0</button>
+        <button class="bit-btn" id="tog-2" onclick="toggleBit(2)">Q2: 0</button>
+        <button class="bit-btn" id="tog-3" onclick="toggleBit(3)">Q3: 0</button>
+      </div>
+    </div>
+
+    <!-- Waveform & State Table -->
+    <div class="lower-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>Logic Analyzer Timing Diagram (Last 12 Rising Edges)</h2>
+        </div>
+        <div class="waveform-wrap">
+          <svg id="waveform-svg" viewBox="0 0 640 310" width="640" height="310"></svg>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>State Transition &amp; Lockout Table</h2>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Present (Q0..Q3)</th>
+                <th>Next (Q0<sup>+</sup>..Q3<sup>+</sup>)</th>
+                <th>D<sub>0</sub> FB</th>
+                <th>Classification</th>
+              </tr>
+            </thead>
+            <tbody id="state-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HND Lecture Notes -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>HND Electronic Engineering — Lecture &amp; Laboratory Notes: Feedback Shift Counters</h2>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h3>1. Ring Counter (Modulo-n)</h3>
+          <p>
+            Connects the true output <code>Q<sub>n-1</sub></code> directly back to <code>D<sub>0</sub></code>. Requires initializing a single <code>1</code> ("one-hot" seed such as <code>1000</code>).
+          </p>
+          <ul>
+            <li><strong>Modulus:</strong> <code>M = n</code> (4 states for 4 bits).</li>
+            <li><strong>Advantage:</strong> Glitch-free decoded outputs—no external combinational decoding gates required.</li>
+            <li><strong>Lockout Hazard:</strong> The remaining <code>2<sup>n</sup> - n</code> (12 unused) states form closed parasitic loops if entered via noise.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>2. Johnson / Twisted Ring Counter (Modulo-2n)</h3>
+          <p>
+            Connects the inverted output <code>Q&#773;<sub>n-1</sub></code> back to <code>D<sub>0</sub></code>, doubling the state count compared to a standard ring counter.
+          </p>
+          <ul>
+            <li><strong>Modulus:</strong> <code>M = 2n</code> (8 states for 4 bits), starting naturally from <code>0000</code>.</li>
+            <li><strong>Unit-Distance Coding:</strong> Adjacent states differ by only 1 bit (Gray-like property), preventing race hazards during decoding.</li>
+            <li><strong>Lockout States:</strong> <code>2<sup>n</sup> - 2n</code> (8 unused states) require self-correcting feedback logic in industrial designs.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>3. Linear Feedback Shift Register (LFSR)</h3>
+          <p>
+            Feeds an XOR combination of specific tap outputs (primitive polynomial <code>x<sup>4</sup> + x<sup>3</sup> + 1</code> &rarr; <code>Q<sub>3</sub> &oplus; Q<sub>2</sub></code>) into <code>D<sub>0</sub></code>.
+          </p>
+          <ul>
+            <li><strong>Maximal Length:</strong> Cycles through all <code>2<sup>n</sup> - 1 = 15</code> non-zero states before repeating.</li>
+            <li><strong>All-Zero Lockup:</strong> State <code>0000</code> is a permanent dead-lock state because <code>0 &oplus; 0 = 0</code>.</li>
+            <li><strong>Applications:</strong> Pseudo-Random Binary Sequence (PRBS) generators, Built-In Self-Test (BIST), and CRC checksums.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let mode = 'ring'; // 'ring' | 'johnson' | 'lfsr'
+    let q = [1, 0, 0, 0]; // [Q0, Q1, Q2, Q3]
+    let cycle = 0;
+    let autoTimer = null;
+    let history = [];
+
+    const VALID_SEQUENCES = {
+      ring: ['1000', '0100', '0010', '0001'],
+      johnson: ['0000', '1000', '1100', '1110', '1111', '0111', '0011', '0001'],
+      lfsr: [
+        '1000', '0100', '0010', '1001', '1100',
+        '0110', '1011', '0101', '1010', '1101',
+        '1110', '1111', '0111', '0011', '0001'
+      ]
+    };
+
+    function computeFeedback(bits, currentMode) {
+      if (currentMode === 'ring') return bits[3];
+      if (currentMode === 'johnson') return bits[3] ^ 1;
+      if (currentMode === 'lfsr') return bits[3] ^ bits[2];
+      return 0;
+    }
+
+    function nextState(bits, currentMode) {
+      const fb = computeFeedback(bits, currentMode);
+      return [fb, bits[0], bits[1], bits[2]];
+    }
+
+    function recordHistory() {
+      const fb = computeFeedback(q, mode);
+      history.push({
+        cycle,
+        fb,
+        q: [...q]
+      });
+      if (history.length > 12) {
+        history.shift();
+      }
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + newMode).classList.add('active');
+      loadSeed();
+    }
+
+    function loadSeed() {
+      cycle = 0;
+      history = [];
+      if (mode === 'ring') q = [1, 0, 0, 0];
+      else if (mode === 'johnson') q = [0, 0, 0, 0];
+      else if (mode === 'lfsr') q = [1, 0, 0, 0];
+      recordHistory();
+      renderAll();
+    }
+
+    function clearAll() {
+      cycle = 0;
+      history = [];
+      q = [0, 0, 0, 0];
+      recordHistory();
+      renderAll();
+    }
+
+    function toggleBit(idx) {
+      q[idx] = q[idx] ^ 1;
+      if (history.length > 0) {
+        history[history.length - 1].q = [...q];
+        history[history.length - 1].fb = computeFeedback(q, mode);
+      }
+      renderAll();
+    }
+
+    function stepClock() {
+      q = nextState(q, mode);
+      cycle++;
+      recordHistory();
+      renderAll();
+    }
+
+    function toggleAuto() {
+      const btn = document.getElementById('btn-auto');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = 'Auto Clock: OFF';
+        btn.classList.remove('running');
+      } else {
+        btn.textContent = 'Auto Clock: ON (1 Hz)';
+        btn.classList.add('running');
+        autoTimer = setInterval(stepClock, 900);
+      }
+    }
+
+    function renderAll() {
+      updateStatus();
+      renderSchematic();
+      renderWaveform();
+      renderTable();
+    }
+
+    function updateStatus() {
+      const binStr = q.join('');
+      const decVal = parseInt(binStr, 2);
+      const fb = computeFeedback(q, mode);
+      const isValid = VALID_SEQUENCES[mode].includes(binStr);
+
+      document.getElementById('readout-bin').textContent = binStr;
+      document.getElementById('readout-hex').textContent = '0x' + decVal.toString(16).toUpperCase();
+      document.getElementById('readout-fb').textContent = fb;
+      document.getElementById('readout-cycle').textContent = cycle;
+
+      const statusEl = document.getElementById('readout-status');
+      if (isValid) {
+        statusEl.innerHTML = 'Status: <strong>Valid Sequence</strong>';
+      } else {
+        statusEl.innerHTML = 'Status: <strong class="lockout-warning">LOCKOUT / UNUSED STATE!</strong>';
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('tog-' + i);
+        btn.textContent = `Q${i}: ${q[i]}`;
+        if (q[i] === 1) btn.classList.add('high');
+        else btn.classList.remove('high');
+      }
+
+      const titles = {
+        ring: 'Gate-Level Cascaded D Flip-Flop Schematic — 4-Bit Ring Counter (Q3 → D0)',
+        johnson: 'Gate-Level Cascaded D Flip-Flop Schematic — 4-Bit Johnson Counter (Q3̅ → D0)',
+        lfsr: 'Gate-Level Cascaded D Flip-Flop Schematic — 4-Bit Maximal LFSR (Q3 ⊕ Q2 → D0)'
+      };
+      document.getElementById('schematic-title').textContent = titles[mode];
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematic-svg');
+      const HIGH = '#10b981';
+      const LOW = '#475569';
+      const FB_ACTIVE = '#f59e0b';
+      const fbVal = computeFeedback(q, mode);
+
+      const stageX = [150, 355, 560, 765];
+      let html = '';
+
+      // Common Clock Line
+      html += `<line x1="40" y1="220" x2="825" y2="220" stroke="#38bdf8" stroke-width="2" />`;
+      html += `<text x="40" y="212" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">CLK (↑)</text>`;
+
+      // Feedback Routing Path
+      const fbColor = fbVal === 1 ? FB_ACTIVE : LOW;
+
+      if (mode === 'ring') {
+        // Wire from Q3 (x=885, y=80) around top back to D0 (x=150, y=80)
+        html += `<polyline points="885,80 925,80 925,25 85,25 85,80 150,80" fill="none" stroke="${fbColor}" stroke-width="3" />`;
+        html += `<circle cx="885" cy="80" r="4" fill="${fbColor}" />`;
+        html += `<text x="480" y="18" fill="${fbColor}" font-family="monospace" font-size="12" font-weight="bold">Direct Feedback: Q3 (${q[3]}) → D0 (${fbVal})</text>`;
+      } else if (mode === 'johnson') {
+        // Wire from Q3_bar (x=865, y=135) around top back to D0 (x=150, y=80)
+        const q3Bar = q[3] ^ 1;
+        html += `<polyline points="865,135 935,135 935,25 85,25 85,80 150,80" fill="none" stroke="${fbColor}" stroke-width="3" />`;
+        html += `<circle cx="872" cy="135" r="5" fill="#0b1120" stroke="${fbColor}" stroke-width="2" />`;
+        html += `<text x="465" y="18" fill="${fbColor}" font-family="monospace" font-size="12" font-weight="bold">Inverted Feedback: Q3̅ (${q3Bar}) → D0 (${fbVal})</text>`;
+      } else if (mode === 'lfsr') {
+        // Taps at Q2 (x=680, y=80) and Q3 (x=885, y=80) into XOR gate at top
+        const q2Color = q[2] === 1 ? HIGH : LOW;
+        const q3Color = q[3] === 1 ? HIGH : LOW;
+        html += `<polyline points="680,80 680,42 745,42" fill="none" stroke="${q2Color}" stroke-width="2.5" />`;
+        html += `<circle cx="680" cy="80" r="4" fill="${q2Color}" />`;
+        html += `<polyline points="885,80 885,26 745,26" fill="none" stroke="${q3Color}" stroke-width="2.5" />`;
+        html += `<circle cx="885" cy="80" r="4" fill="${q3Color}" />`;
+
+        // XOR Gate Symbol (pointing left at x=710..745, y=18..50)
+        html += `<path d="M 748,18 Q 738,34 748,50" fill="none" stroke="#a78bfa" stroke-width="2.5" />`;
+        html += `<path d="M 740,18 Q 730,34 740,50 Q 715,50 702,34 Q 715,18 740,18 Z" fill="#1e293b" stroke="#a78bfa" stroke-width="2.5" />`;
+        html += `<text x="712" y="38" fill="#a78bfa" font-family="monospace" font-size="10" font-weight="bold">XOR</text>`;
+
+        // Output of XOR to D0
+        html += `<polyline points="702,34 85,34 85,80 150,80" fill="none" stroke="${fbColor}" stroke-width="3" />`;
+        html += `<text x="380" y="20" fill="${fbColor}" font-family="monospace" font-size="12" font-weight="bold">LFSR Polynomial x⁴ + x³ + 1: Q3(${q[3]}) ⊕ Q2(${q[2]}) = ${fbVal} → D0</text>`;
+      }
+
+      // 4 Flip-Flop Stages
+      for (let i = 0; i < 4; i++) {
+        const x = stageX[i];
+        const y = 55;
+        const w = 100;
+        const h = 115;
+        const bit = q[i];
+        const bitBar = bit ^ 1;
+        const wireColor = bit === 1 ? HIGH : LOW;
+
+        // FF Box
+        html += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#1e293b" stroke="${bit === 1 ? HIGH : '#475569'}" stroke-width="2.5" />`;
+        html += `<text x="${x + 50}" y="${y + 20}" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">FF${i}</text>`;
+
+        // Pin Labels inside FF
+        html += `<text x="${x + 10}" y="${y + 30}" fill="#cbd5e1" font-family="monospace" font-size="12" font-weight="bold">D${i}</text>`;
+        html += `<text x="${x + 88}" y="${y + 30}" text-anchor="end" fill="${wireColor}" font-family="monospace" font-size="12" font-weight="bold">Q${i}</text>`;
+        html += `<text x="${x + 88}" y="${y + 84}" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="12">Q${i}̅</text>`;
+
+        // Clock Triangle
+        html += `<polyline points="${x + 42},${y + h} ${x + 50},${y + h - 10} ${x + 58},${y + h}" fill="none" stroke="#38bdf8" stroke-width="2" />`;
+        html += `<line x1="${x + 50}" y1="${y + h}" x2="${x + 50}" y2="220" stroke="#38bdf8" stroke-width="2" />`;
+
+        // State Value Badge inside FF
+        html += `<rect x="${x + 30}" y="${y + 42}" width="40" height="32" rx="4" fill="${bit === 1 ? 'rgba(16,185,129,0.2)' : '#0f172a'}" stroke="${wireColor}" stroke-width="1.5" />`;
+        html += `<text x="${x + 50}" y="${y + 63}" text-anchor="middle" fill="${bit === 1 ? HIGH : '#94a3b8'}" font-family="monospace" font-size="16" font-weight="bold">${bit}</text>`;
+
+        // Inter-stage Output Wire Q_i -> D_{i+1}
+        const nextX = i < 3 ? stageX[i + 1] : x + w + 45;
+        html += `<line x1="${x + w}" y1="80" x2="${nextX}" y2="80" stroke="${wireColor}" stroke-width="3" />`;
+
+        // External Output Tap Indicator
+        html += `<line x1="${x + w + 20}" y1="80" x2="${x + w + 20}" y2="250" stroke="${wireColor}" stroke-width="2" stroke-dasharray="4,3" />`;
+        html += `<circle cx="${x + w + 20}" cy="80" r="3.5" fill="${wireColor}" />`;
+        html += `<rect x="${x + w + 2}" y="250" width="36" height="22" rx="4" fill="${bit === 1 ? HIGH : '#1e293b'}" />`;
+        html += `<text x="${x + w + 20}" y="265" text-anchor="middle" fill="${bit === 1 ? '#06281e' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="bold">Q${i}=${bit}</text>`;
+
+        // Q_bar stub for FF3
+        if (i === 3) {
+          html += `<line x1="${x + w}" y1="135" x2="${x + w + 15}" y2="135" stroke="#64748b" stroke-width="2" />`;
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function renderWaveform() {
+      const svg = document.getElementById('waveform-svg');
+      const signals = ['CLK', 'FB (D0)', 'Q0', 'Q1', 'Q2', 'Q3'];
+      const startX = 85;
+      const stepW = 44;
+      const rowH = 44;
+      let html = '';
+
+      // Vertical Grid & Cycle Labels
+      for (let c = 0; c < 12; c++) {
+        const x = startX + c * stepW;
+        html += `<line x1="${x}" y1="22" x2="${x}" y2="285" stroke="#1e293b" stroke-width="1" />`;
+        if (history[c]) {
+          html += `<text x="${x + stepW / 2}" y="15" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">T${history[c].cycle}</text>`;
+        }
+      }
+
+      signals.forEach((sig, sIdx) => {
+        const baseY = 30 + sIdx * rowH;
+        const yHigh = baseY + 6;
+        const yLow = baseY + 28;
+
+        html += `<text x="10" y="${baseY + 21}" fill="${sIdx === 0 ? '#38bdf8' : sIdx === 1 ? '#f59e0b' : '#cbd5e1'}" font-family="monospace" font-size="12" font-weight="bold">${sig}</text>`;
+        html += `<line x1="${startX}" y1="${baseY + 34}" x2="${startX + 12 * stepW}" y2="${baseY + 34}" stroke="#1e293b" stroke-width="1" />`;
+
+        if (history.length === 0) return;
+
+        let pathD = '';
+        history.forEach((entry, idx) => {
+          const x0 = startX + idx * stepW;
+          const xMid = x0 + stepW * 0.5;
+          const x1 = x0 + stepW;
+
+          if (sig === 'CLK') {
+            // Rising edge pulse at x0
+            if (idx === 0) pathD += `M ${x0},${yLow} `;
+            else pathD += `L ${x0},${yLow} `;
+            pathD += `L ${x0},${yHigh} L ${xMid},${yHigh} L ${xMid},${yLow} L ${x1},${yLow} `;
+          } else {
+            const val = sig === 'FB (D0)' ? entry.fb : entry.q[sIdx - 2];
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) {
+              pathD += `M ${x0},${y} L ${x1},${y} `;
+            } else {
+              pathD += `L ${x0},${y} L ${x1},${y} `;
+            }
+          }
+        });
+
+        const strokeCol = sig === 'CLK' ? '#38bdf8' : sig === 'FB (D0)' ? '#f59e0b' : '#10b981';
+        html += `<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="2.2" />`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('state-table-body');
+      const currentBin = q.join('');
+      const validList = VALID_SEQUENCES[mode];
+      let rowsHtml = '';
+
+      for (let i = 0; i < 16; i++) {
+        const bin = i.toString(2).padStart(4, '0');
+        const bits = bin.split('').map(Number);
+        const fb = computeFeedback(bits, mode);
+        const nxt = nextState(bits, mode).join('');
+        const isValid = validList.includes(bin);
+        const isCurrent = bin === currentBin;
+
+        const rowClasses = [];
+        if (isCurrent) rowClasses.push('active-row');
+        rowClasses.push(isValid ? 'valid-row' : 'lockout-row');
+
+        rowsHtml += `
+          <tr class="${rowClasses.join(' ')}">
+            <td>${bin}</td>
+            <td>${nxt}</td>
+            <td>${fb}</td>
+            <td class="state-type">${isValid ? 'Valid (' + (validList.indexOf(bin) + 1) + '/' + validList.length + ')' : 'Lockout / Unused'}</td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // Initialize
+    loadSeed();
+  </script>
+</body>
+</html>

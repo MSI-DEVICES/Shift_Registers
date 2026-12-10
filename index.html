@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shift Register Architectures &amp; Sequential Logic — HND Electronic Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 780px;
+    }
+
+    nav {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.75rem 1.5rem;
+    }
+
+    nav .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    nav a:hover {
+      color: var(--emerald);
+    }
+
+    main {
+      padding: 2rem 1.5rem 0;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      border-left: 4px solid var(--emerald);
+      padding-left: 0.75rem;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      color: var(--blue);
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card ul {
+      margin-left: 1.2rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .card li {
+      margin-bottom: 0.4rem;
+    }
+
+    .ic-tag {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--surface-alt);
+      color: var(--amber);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      margin-bottom: 0.65rem;
+    }
+
+    .sim-banner {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .sim-banner-info strong {
+      display: block;
+      font-size: 1.05rem;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+
+    .sim-banner-info span {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--emerald);
+      color: #06281e;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 6px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: #34d399;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--blue);
+      border: 1px solid var(--blue);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) { background: rgba(30, 41, 59, 0.5); }
+
+    code {
+      font-family: var(--mono);
+      background: var(--surface-alt);
+      color: var(--emerald);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .missing-sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: 8px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .missing-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .missing-badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: rgba(167, 139, 250, 0.15);
+      color: var(--purple);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .prompt-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.9rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin-top: 0.65rem;
+    }
+
+    .copy-actions {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .copy-btn {
+      background: var(--purple);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .copy-btn:hover { opacity: 0.9; }
+
+    /* Self-Assessment Quiz Module */
+    .quiz-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quiz-progress-wrap {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .quiz-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--blue));
+      width: 10%;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-topic-pill {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.22rem 0.6rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 0.65rem;
+    }
+
+    .quiz-question {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 1.1rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .option-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.85rem 1rem;
+      text-align: left;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.84rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .option-btn.correct .option-key {
+      background: var(--emerald);
+      color: #06281e;
+      border-color: var(--emerald);
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--red);
+      background: rgba(244, 63, 94, 0.16);
+    }
+    .option-btn.incorrect .option-key {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .quiz-rationale {
+      margin-top: 1.1rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border-left: 4px solid var(--emerald);
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      display: none;
+    }
+
+    .quiz-rationale.wrong-box {
+      border-left-color: var(--red);
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .quiz-summary {
+      text-align: center;
+      padding: 1.25rem 0.5rem;
+      display: none;
+    }
+
+    .score-circle {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 4px solid var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      margin-bottom: 1rem;
+      font-family: var(--mono);
+    }
+
+    .score-circle .big-num {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .score-circle .pct {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .review-list {
+      text-align: left;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .review-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-size: 0.88rem;
+    }
+
+    .review-item.pass { border-left: 4px solid var(--emerald); }
+    .review-item.fail { border-left: 4px solid var(--red); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="badge">HND Electronic Engineering &bull; Sequential Logic &amp; Digital Systems</div>
+      <h1>Shift Register Architectures &amp; Timing Principles</h1>
+      <p class="subtitle">
+        Comprehensive unit reference covering synchronous D-type shift register topologies, universal bidirectional architectures, feedback counters, multi-chip cascading, interactive laboratory simulations, and an HND self-assessment quiz.
+      </p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="#fundamentals">1. Core Timing Fundamentals</a>
+      <a href="#unidirectional">2. Standard Topologies (SISO/SIPO/PISO/PIPO)</a>
+      <a href="#universal">3. Universal Bidirectional (74HC194)</a>
+      <a href="#extended-labs">4. Extended Lab Suite (Labs 3&ndash;5)</a>
+      <a href="#self-assessment">5. HND Self-Assessment Quiz</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- SECTION 1: FUNDAMENTALS -->
+    <section id="fundamentals">
+      <h2>1. Sequential Storage &amp; Synchronous Timing Fundamentals</h2>
+      <p>
+        A <strong>shift register</strong> is a sequential logic circuit formed by cascading <em>n</em> edge-triggered bistables (typically D-type flip-flops) sharing a common synchronous clock line. Each flip-flop stores a single binary bit, giving an <em>n</em>-bit register a storage capacity of <em>n</em> bits and 2<sup>n</sup> possible internal states.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Setup, Hold &amp; Metastability</h3>
+          <p>
+            Reliable data transfer between cascaded flip-flops relies on strict adherence to timing margins around the active clock edge (&uarr;):
+          </p>
+          <ul>
+            <li><strong>Setup Time (<code>t<sub>su</sub></code>):</strong> Minimum interval data must remain stable at <code>D</code> <em>before</em> the rising clock edge.</li>
+            <li><strong>Hold Time (<code>t<sub>h</sub></code>):</strong> Minimum interval data must remain stable <em>after</em> the rising clock edge.</li>
+            <li><strong>Propagation Delay (<code>t<sub>pd</sub></code>):</strong> Time from clock trigger to valid output at <code>Q</code>. In cascaded stages, <code>t<sub>pd</sub> &gt; t<sub>h</sub></code> prevents race-through conditions.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Clock Skew &amp; Synchronous Design</h3>
+          <p>
+            In practical MSI/CMOS integrated circuits, synchronous control is achieved using input multiplexing rather than gating the clock signal:
+          </p>
+          <ul>
+            <li><strong>Clock Gating Hazard:</strong> Using logic gates on the <code>CLK</code> line introduces propagation skew, causing stages to trigger out of phase.</li>
+            <li><strong>Mux-Based Steering:</strong> Modern shift registers keep <code>CLK</code> connected directly to all flip-flops and route feedback (<code>Q<sub>n</sub> &rarr; D<sub>n</sub></code>) to implement a Hold state.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: UNIDIRECTIONAL ARCHITECTURES -->
+    <section id="unidirectional">
+      <h2>2. Standard Unidirectional Architectures</h2>
+      <p>
+        Shift registers are classified by how binary words enter (Serial or Parallel) and how they are retrieved (Serial or Parallel).
+      </p>
+
+      <div class="sim-banner">
+        <div class="sim-banner-info">
+          <strong>Interactive Lab 1: 4-Bit Shift Register Architectures (SISO, SIPO, PISO, PIPO)</strong>
+          <span>Explore gate-level D flip-flop schematics, step single clock pulses, and inspect the 12-cycle logic analyzer timing diagram.</span>
+        </div>
+        <a href="siso-sipo-piso-pipo-sim.html" class="btn">Launch Simulation 1 &rarr;</a>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div>
+            <span class="ic-tag">IC Ref: 74HC91 (8-Bit)</span>
+            <h3>Serial-In, Serial-Out (SISO)</h3>
+            <p>
+              Data enters sequentially at <code>D<sub>0</sub></code> and shifts one stage per rising clock edge toward <code>Q<sub>n-1</sub></code>.
+            </p>
+            <ul>
+              <li><strong>Latency:</strong> Requires <em>n</em> clocks to load and <em>n</em> clocks to read out completely (<code>2n - 1</code> edges total).</li>
+              <li><strong>Applications:</strong> Deterministic hardware digital delay lines (<code>t<sub>delay</sub> = n &times; T<sub>clk</sub></code>) and bit-level FIFO synchronization.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="ic-tag">IC Ref: 74HC164 / 74HC595</span>
+            <h3>Serial-In, Parallel-Out (SIPO)</h3>
+            <p>
+              Bits enter serially over <em>n</em> clock edges while every flip-flop's <code>Q</code> output is exposed externally for simultaneous reading.
+            </p>
+            <ul>
+              <li><strong>Output Latching:</strong> Devices like the <strong>74HC595</strong> add an internal storage register (<code>RCLK</code>) to prevent parallel output ripple during shifting.</li>
+              <li><strong>Applications:</strong> Microcontroller GPIO expansion, LED matrix drivers, and SPI-to-parallel interfaces.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="ic-tag">IC Ref: 74HC165 / 74HC166</span>
+            <h3>Parallel-In, Serial-Out (PISO)</h3>
+            <p>
+              A 2-to-1 multiplexer ahead of each stage selects between parallel capture (<code>SHIFT/LOAD&#773; = 0</code>) and serial shifting (<code>SHIFT/LOAD&#773; = 1</code>).
+            </p>
+            <ul>
+              <li><strong>Two-Phase Timing:</strong> 1 clock captures <code>D<sub>0</sub>&ndash;D<sub>3</sub></code> simultaneously; <code>n - 1</code> subsequent clocks shift the remaining bits out.</li>
+              <li><strong>Applications:</strong> Reading parallel DIP switches, keypads, or parallel ADCs over a single MCU data pin.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="ic-tag">IC Ref: 74HC173 / 74HC374</span>
+            <h3>Parallel-In, Parallel-Out (PIPO)</h3>
+            <p>
+              All <em>n</em> flip-flops load their respective <code>D<sub>i</sub></code> inputs on a single rising edge with no inter-stage serial routing.
+            </p>
+            <ul>
+              <li><strong>Throughput:</strong> Single-cycle capture and zero extra clocks for full-word parallel read.</li>
+              <li><strong>Applications:</strong> CPU general-purpose registers, ALU pipeline latches, and synchronous data bus buffers.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Architecture</th>
+              <th>Standard CMOS IC</th>
+              <th>Clocks to Load (4-Bit)</th>
+              <th>Clocks to Read Full Word</th>
+              <th>Primary Hardware Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SISO</strong></td>
+              <td>74HC91</td>
+              <td>4 clock pulses</td>
+              <td>4 clock pulses (serial)</td>
+              <td>Programmable clock delay / bit alignment</td>
+            </tr>
+            <tr>
+              <td><strong>SIPO</strong></td>
+              <td>74HC164 / 74HC595</td>
+              <td>4 clock pulses</td>
+              <td>0 extra (simultaneous parallel)</td>
+              <td>Serial-to-parallel bus conversion</td>
+            </tr>
+            <tr>
+              <td><strong>PISO</strong></td>
+              <td>74HC165 / 74HC166</td>
+              <td>1 clock pulse (<code>LOAD=0</code>)</td>
+              <td>3 extra pulses (<code>SHIFT=1</code>)</td>
+              <td>Parallel sensor/switch multiplexing</td>
+            </tr>
+            <tr>
+              <td><strong>PIPO</strong></td>
+              <td>74HC173 / 74HC374</td>
+              <td>1 clock pulse</td>
+              <td>0 extra (simultaneous parallel)</td>
+              <td>Synchronous register storage &amp; bus latching</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: UNIVERSAL SHIFT REGISTER -->
+    <section id="universal">
+      <h2>3. Universal Bidirectional Shift Registers (74HC194 Architecture)</h2>
+      <p>
+        A <strong>universal shift register</strong> integrates SISO, SIPO, PISO, and PIPO functionality alongside bidirectional shifting (Left and Right) into a single integrated circuit. Each D flip-flop is driven by a <strong>4-to-1 multiplexer</strong> controlled by mode select lines <code>S<sub>1</sub></code> and <code>S<sub>0</sub></code>.
+      </p>
+
+      <div class="sim-banner">
+        <div class="sim-banner-info">
+          <strong>Interactive Lab 2: 4-Mode Universal Shift Register (74HC194)</strong>
+          <span>Test Hold, Shift Right, Shift Left, Parallel Load, and active-low Asynchronous Clear (CLR&#773;) / Preset (PRE&#773;) overrides with live truth table highlighting.</span>
+        </div>
+        <a href="universal-74hc194-sim.html" class="btn">Launch Simulation 2 &rarr;</a>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Synchronous Steering Modes (S1, S0)</h3>
+          <ul>
+            <li><code>00</code> <strong>Hold / Inhibit:</strong> Routes <code>Q<sub>n</sub> &rarr; D<sub>n</sub></code>, preserving stored data across clock edges safely.</li>
+            <li><code>01</code> <strong>Shift Right (<code>Q<sub>0</sub> &rarr; Q<sub>3</sub></code>):</strong> Shifts serial input <code>D<sub>SR</sub></code> into stage 0 and propagates bits rightward.</li>
+            <li><code>10</code> <strong>Shift Left (<code>Q<sub>3</sub> &rarr; Q<sub>0</sub></code>):</strong> Shifts serial input <code>D<sub>SL</sub></code> into stage 3 and propagates bits leftward.</li>
+            <li><code>11</code> <strong>Parallel Load:</strong> Captures external inputs <code>D<sub>0</sub>&ndash;D<sub>3</sub></code> synchronously on the next rising clock edge.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Arithmetic Shifting &amp; Asynchronous Overrides</h3>
+          <ul>
+            <li><strong>Binary Multiplication/Division:</strong> Shifting an unsigned word left by 1 bit multiplies by <code>2<sup>1</sup></code>; shifting right divides by <code>2<sup>1</sup></code>.</li>
+            <li><strong>Active-Low <code>CLR&#773;</code> &amp; <code>PRE&#773;</code>:</strong> Override the clock immediately to force outputs to <code>0000</code> or <code>1111</code>. Asserting both low simultaneously enters a restricted race state (<code>1*</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: EXTENDED LABS -->
+    <section id="extended-labs">
+      <h2>4. Extended Shift Register Topologies &amp; Practical IC Labs (Labs 3&ndash;5)</h2>
+      <p>
+        Launch the supplementary HND laboratory simulations below to explore feedback counter topologies, dual-clock latched I/O expanders, and multi-chip byte cascading.
+      </p>
+
+      <!-- Lab 3: Ring / Johnson / LFSR -->
+      <div class="missing-sim-card">
+        <div class="missing-header">
+          <div>
+            <span class="missing-badge">Interactive Lab 3 &bull; Feedback Topologies</span>
+            <h3 style="margin-top:0.35rem; margin-bottom:0;">Ring Counter, Johnson (Twisted Ring) Counter &amp; LFSR</h3>
+          </div>
+          <div class="copy-actions">
+            <a href="shift-register-counters-sim.html" class="btn">Launch Lab 3 &rarr;</a>
+            <button class="copy-btn" onclick="copyPrompt('prompt-counters', this)">Copy Prompt</button>
+          </div>
+        </div>
+        <p style="font-size:0.92rem; margin-bottom:0.5rem;">
+          Covers circular feedback where <code>Q<sub>3</sub></code> feeds <code>D<sub>0</sub></code> (Modulo-4 Ring Counter), inverted feedback <code>Q&#773;<sub>3</sub> &rarr; D<sub>0</sub></code> (Modulo-8 Johnson Counter), and XOR tap feedback (Linear Feedback Shift Register for pseudo-random sequence generation).
+        </p>
+        <div class="prompt-box" id="prompt-counters">Create a single-file interactive HTML/CSS/JS simulation for HND Electronic Engineering students titled "Shift Register Counters: Ring, Johnson &amp; LFSR Architectures". Match a dark slate engineering aesthetic (#0f172a background, #10b981 emerald active high, #334155 logic low). Include mode tabs for: (1) 4-Bit Ring Counter (Q3 -&gt; D0 with Preset seed 1000), (2) 4-Bit Johnson / Twisted Ring Counter (Q3_bar -&gt; D0, Modulo-8 states), and (3) 4-Bit Maximal-Length LFSR (taps Q3 XOR Q2 -&gt; D0, 15-state PRBS). Include a live gate-level D flip-flop schematic showing the active feedback path, manual/auto rising-edge clock controls, a state transition table highlighting the current state and lockout/unused states, and a 12-cycle logic analyzer waveform diagram.</div>
+      </div>
+
+      <!-- Lab 4: 74HC595 Storage Latch & Tri-State -->
+      <div class="missing-sim-card">
+        <div class="missing-header">
+          <div>
+            <span class="missing-badge">Interactive Lab 4 &bull; Practical Industrial ICs</span>
+            <h3 style="margin-top:0.35rem; margin-bottom:0;">Latched SIPO (74HC595) &amp; Buffered PISO (74HC165) Interfacing</h3>
+          </div>
+          <div class="copy-actions">
+            <a href="74hc595-latched-sipo-sim.html" class="btn">Launch Lab 4 &rarr;</a>
+            <button class="copy-btn" onclick="copyPrompt('prompt-595', this)">Copy Prompt</button>
+          </div>
+        </div>
+        <p style="font-size:0.92rem; margin-bottom:0.5rem;">
+          Demonstrates dual-clock domain operation: shifting data into an internal shift register via <code>SRCLK</code> without disturbing external LEDs/outputs until the storage latch clock (<code>RCLK</code>) strobes, plus active-low Output Enable (<code>OE&#773;</code>) tri-state control.
+        </p>
+        <div class="prompt-box" id="prompt-595">Create a single-file interactive HTML/CSS/JS simulation for HND Electronic Engineering students titled "Practical Shift Register ICs: 74HC595 Dual-Clock Latched SIPO &amp; 74HC165 PISO". Use a dark engineering theme (#0f172a background, #10b981 emerald high, #f59e0b amber latch signals). Visually separate the internal 4-bit Shift Register stage (clocked by SRCLK) from the 4-bit Output Storage Latch (clocked by RCLK) and Tri-State Output Buffers controlled by active-low OE_bar (showing High-Z state when OE_bar = 1). Include interactive virtual LEDs on Q0-Q3 so students can observe why RCLK latching prevents output flicker during serial shifting, alongside a multi-signal timing diagram for SER, SRCLK, RCLK, OE_bar, and Q0-Q3.</div>
+      </div>
+
+      <!-- Lab 5: Multi-Chip 8-Bit Cascading -->
+      <div class="missing-sim-card">
+        <div class="missing-header">
+          <div>
+            <span class="missing-badge">Interactive Lab 5 &bull; Word-Width Expansion</span>
+            <h3 style="margin-top:0.35rem; margin-bottom:0;">8-Bit Multi-Chip Cascading (Dual 74HC194 Interconnect)</h3>
+          </div>
+          <div class="copy-actions">
+            <a href="8bit-cascaded-74hc194-sim.html" class="btn">Launch Lab 5 &rarr;</a>
+            <button class="copy-btn" onclick="copyPrompt('prompt-cascade', this)">Copy Prompt</button>
+          </div>
+        </div>
+        <p style="font-size:0.92rem; margin-bottom:0.5rem;">
+          Illustrates how two 4-bit universal shift registers are wired together to form an 8-bit bidirectional byte register by cross-connecting <code>Q<sub>3(Low)</sub> &rarr; D<sub>SR(High)</sub></code> and <code>Q<sub>0(High)</sub> &rarr; D<sub>SL(Low)</sub></code>.
+        </p>
+        <div class="prompt-box" id="prompt-cascade">Create a single-file interactive HTML/CSS/JS simulation for HND Electronic Engineering students titled "8-Bit Multi-Chip Cascading: Dual 74HC194 Universal Shift Registers". Use a dark slate engineering UI (#0f172a background, #10b981 emerald logic high, #38bdf8 blue inter-chip daisy-chain wires). Display two side-by-side 4-bit 74HC194 IC blocks (Lower Nibble Q0-Q3 and Upper Nibble Q4-Q7) with highlighted physical daisy-chain connections between Q3 -&gt; DSR (for Shift Right) and Q4 -&gt; DSL (for Shift Left). Include shared synchronous controls (CLK, S1, S0, CLR_bar), an 8-bit hexadecimal/decimal live readout, and arithmetic shift x2 / &divide;2 visual indicators.</div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: HND SELF-ASSESSMENT QUIZ -->
+    <section id="self-assessment">
+      <h2>5. HND Electronic Engineering — Self-Assessment Knowledge Check</h2>
+      <p>
+        Test your understanding of shift register timing margins, transfer latencies, universal 74HC194 control codes, feedback counters, and multi-chip cascading. Each question provides instant engineering feedback.
+      </p>
+
+      <div class="quiz-shell">
+        <div id="quiz-active-view">
+          <div class="quiz-topbar">
+            <div class="quiz-progress-wrap">
+              <div class="quiz-meta-row">
+                <span id="quiz-q-counter">Question 1 of 10</span>
+                <span id="quiz-score-live">Score: 0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="quiz-progress-bar"></div>
+              </div>
+            </div>
+            <button class="btn btn-secondary" style="padding:0.4rem 0.75rem; font-size:0.8rem;" onclick="restartQuiz()">Reset Quiz</button>
+          </div>
+
+          <span class="quiz-topic-pill" id="quiz-topic">Topic</span>
+          <div class="quiz-question" id="quiz-question-text">Loading question...</div>
+          <div class="quiz-options" id="quiz-options-list"></div>
+          <div class="quiz-rationale" id="quiz-rationale-box"></div>
+
+          <div class="quiz-footer">
+            <span style="font-family:var(--mono); font-size:0.8rem; color:var(--muted);" id="quiz-hint">Select an answer option above to verify your solution.</span>
+            <button class="btn" id="quiz-next-btn" style="display:none;" onclick="nextQuestion()">Next Question &rarr;</button>
+          </div>
+        </div>
+
+        <div class="quiz-summary" id="quiz-summary-view">
+          <div class="score-circle">
+            <span class="big-num" id="final-score-num">0/10</span>
+            <span class="pct" id="final-score-pct">0%</span>
+          </div>
+          <h3 style="color:#fff; font-size:1.35rem; margin-bottom:0.4rem;" id="final-grade-title">Assessment Complete</h3>
+          <p style="max-width:600px; margin:0 auto 1.25rem;" id="final-grade-msg"></p>
+          <button class="btn" onclick="restartQuiz()">Retake HND Assessment</button>
+
+          <div class="review-list" id="quiz-review-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="container">
+    HND Electronic Engineering &bull; Sequential Logic &amp; Digital Principles Reference Portal
+  </footer>
+
+  <script>
+    function copyPrompt(elementId, button) {
+      const promptText = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(promptText).then(() => {
+        const originalText = button.innerText;
+        button.innerText = 'Copied!';
+        button.style.background = '#10b981';
+        setTimeout(() => {
+          button.innerText = originalText;
+          button.style.background = '';
+        }, 2000);
+      });
+    }
+
+    // HND Self-Assessment Question Bank
+    const QUIZ_DATA = [
+      {
+        topic: "Sequential Timing & Clock Skew",
+        question: "Why do commercial MSI shift registers (such as the 74HC194) use input multiplexers to implement a 'Hold' mode instead of gating the clock line with an AND gate?",
+        options: [
+          "AND gates cannot switch fast enough for CMOS logic levels",
+          "Gating the clock introduces propagation skew between stages, risking setup/hold violations",
+          "Multiplexers eliminate the need for a power supply decoupling capacitor",
+          "Clock gating automatically resets all D flip-flops to logic 0"
+        ],
+        answer: 1,
+        rationale: "Gating the clock line introduces gate delay (clock skew) between different flip-flop stages. Routing Qn back to Dn through a multiplexer keeps the clock edges synchronous across every stage."
+      },
+      {
+        topic: "SISO & SIPO Transfer Latency",
+        question: "An 8-bit Serial-In, Serial-Out (SISO) shift register is clocked at f_clk = 2 MHz. What is the total propagation time delay (t_delay) from serial data entering D0 to appearing at Q7?",
+        options: [
+          "0.5 µs",
+          "2.0 µs",
+          "4.0 µs",
+          "8.0 µs"
+        ],
+        answer: 2,
+        rationale: "Clock period T_clk = 1 / 2 MHz = 0.5 µs. For an 8-stage SISO delay line, t_delay = n × T_clk = 8 × 0.5 µs = 4.0 µs."
+      },
+      {
+        topic: "PISO Operation (74HC165)",
+        question: "How many total rising clock pulses are required to load an 8-bit parallel word into a synchronous PISO register and shift all 8 bits out onto a single serial line?",
+        options: [
+          "1 clock pulse total",
+          "7 clock pulses total",
+          "8 clock pulses total (1 Load + 7 Shift pulses)",
+          "16 clock pulses total (8 Load + 8 Shift pulses)"
+        ],
+        answer: 2,
+        rationale: "1 clock pulse captures all 8 parallel bits simultaneously (with bit 7 already present at the serial output), followed by n - 1 = 7 shift pulses to read out the remaining 7 bits (8 pulses total)."
+      },
+      {
+        topic: "Practical SIPO Interfacing (74HC595)",
+        question: "In a 74HC595 latched SIPO shift register driving an LED display, what happens if you apply 8 rising edges to SRCLK while holding RCLK low?",
+        options: [
+          "The external LEDs flicker rapidly as each bit shifts across the output pins",
+          "The new byte shifts into the internal shift register while the external LEDs remain steady",
+          "The outputs enter a High-Impedance (High-Z) state",
+          "The shift register ignores SRCLK until RCLK goes high"
+        ],
+        answer: 1,
+        rationale: "SRCLK shifts serial data strictly into the internal shift register stage. The external output pins are driven by the separate output storage latch, which only updates on a rising edge of RCLK."
+      },
+      {
+        topic: "Tri-State Bus Control",
+        question: "On a 74HC595 shift register, what is the effect of asserting active-low Output Enable high (OE̅ = 1)?",
+        options: [
+          "All internal flip-flops are asynchronously cleared to 0",
+          "The output pins QA–QH enter a High-Impedance (High-Z) state while internal register data is preserved",
+          "Serial shifting is paused until OE̅ returns to 0",
+          "The register switches from SIPO mode to PISO mode"
+        ],
+        answer: 1,
+        rationale: "OE̅ = 1 disables the tri-state output buffers (putting QA–QH into High-Z so multiple devices can share a bus) without altering the contents of either the shift register or storage latch."
+      },
+      {
+        topic: "Universal Shift Register (74HC194)",
+        question: "On a 74HC194 universal shift register with CLR̅ = 1 and PRE̅ = 1, which mode select combination (S1, S0) performs a synchronous Parallel Load on the next rising clock edge?",
+        options: [
+          "S1 = 0, S0 = 0",
+          "S1 = 0, S0 = 1",
+          "S1 = 1, S0 = 0",
+          "S1 = 1, S0 = 1"
+        ],
+        answer: 3,
+        rationale: "On the 74HC194: 00 = Hold, 01 = Shift Right, 10 = Shift Left, and 11 = Synchronous Parallel Load."
+      },
+      {
+        topic: "Asynchronous Overrides",
+        question: "What occurs on a 74HC194 universal shift register if both active-low asynchronous inputs CLR̅ and PRE̅ are asserted low (0) simultaneously?",
+        options: [
+          "CLR̅ takes priority and forces Q0–Q3 to 0000",
+          "PRE̅ takes priority and forces Q0–Q3 to 1111",
+          "The device enters a restricted state where both Q and Q̅ are forced high (1*), causing a race condition upon release",
+          "Both overrides cancel out and the register holds its previous state"
+        ],
+        answer: 2,
+        rationale: "Asserting CLR̅ = 0 and PRE̅ = 0 simultaneously forces both outputs of the internal SR latch high (1*). When both lines return high at the same time, the resulting state is indeterminate."
+      },
+      {
+        topic: "Ring & Johnson Counters",
+        question: "How many valid states does a 6-bit Johnson (twisted ring) counter produce, and how many unused lockout states exist?",
+        options: [
+          "6 valid states and 58 lockout states",
+          "12 valid states and 52 lockout states",
+          "32 valid states and 32 lockout states",
+          "63 valid states and 1 lockout state"
+        ],
+        answer: 1,
+        rationale: "An n-bit Johnson counter has a modulus of 2n = 2 × 6 = 12 valid states. Out of 2^6 = 64 total binary combinations, 64 - 12 = 52 states are unused lockout states."
+      },
+      {
+        topic: "Linear Feedback Shift Registers (LFSR)",
+        question: "In a 4-bit maximal-length LFSR using XOR feedback (Q3 ⊕ Q2 → D0), which binary state must be avoided because it causes permanent lockup?",
+        options: [
+          "1111",
+          "1010",
+          "0000",
+          "0001"
+        ],
+        answer: 2,
+        rationale: "Because 0 ⊕ 0 = 0, an LFSR initialized to 0000 will continuously shift 0 into D0 on every clock pulse and never exit the all-zero state."
+      },
+      {
+        topic: "Multi-Chip Cascading & Arithmetic Shifting",
+        question: "Two 4-bit 74HC194 ICs are cascaded into an 8-bit register holding the unsigned value 0010 1000 (40 decimal). If a 1-bit logical shift toward the MSB is performed (shifting in 0 at the LSB), what is the new decimal value?",
+        options: [
+          "20",
+          "41",
+          "80",
+          "160"
+        ],
+        answer: 2,
+        rationale: "Shifting an unsigned binary number 1 bit toward the MSB (with no overflow out of Q7) multiplies the integer by 2^1 = 2: 0101 0000 = 80 decimal."
+      }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let answeredCount = 0;
+    let userSelections = [];
+
+    function renderQuestion() {
+      const qObj = QUIZ_DATA[currentIdx];
+      document.getElementById('quiz-q-counter').textContent = `Question ${currentIdx + 1} of ${QUIZ_DATA.length}`;
+      document.getElementById('quiz-score-live').textContent = `Score: ${score} / ${answeredCount}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentIdx + 1) / QUIZ_DATA.length) * 100}%`;
+      document.getElementById('quiz-topic').textContent = qObj.topic;
+      document.getElementById('quiz-question-text').textContent = qObj.question;
+
+      const optionsList = document.getElementById('quiz-options-list');
+      optionsList.innerHTML = '';
+      const keys = ['A', 'B', 'C', 'D'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-key">${keys[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => selectAnswer(idx);
+        optionsList.appendChild(btn);
+      });
+
+      const rationaleBox = document.getElementById('quiz-rationale-box');
+      rationaleBox.style.display = 'none';
+      rationaleBox.className = 'quiz-rationale';
+
+      document.getElementById('quiz-next-btn').style.display = 'none';
+      document.getElementById('quiz-hint').textContent = 'Select an answer option above to verify your solution.';
+    }
+
+    function selectAnswer(chosenIdx) {
+      const qObj = QUIZ_DATA[currentIdx];
+      const optionButtons = document.querySelectorAll('#quiz-options-list .option-btn');
+      const isCorrect = chosenIdx === qObj.answer;
+
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) btn.classList.add('correct');
+        if (idx === chosenIdx && !isCorrect) btn.classList.add('incorrect');
+      });
+
+      if (isCorrect) score++;
+      answeredCount++;
+      userSelections.push({
+        question: qObj.question,
+        chosen: qObj.options[chosenIdx],
+        correct: qObj.options[qObj.answer],
+        isCorrect
+      });
+
+      document.getElementById('quiz-score-live').textContent = `Score: ${score} / ${answeredCount}`;
+
+      const rationaleBox = document.getElementById('quiz-rationale-box');
+      rationaleBox.style.display = 'block';
+      if (!isCorrect) rationaleBox.classList.add('wrong-box');
+      rationaleBox.innerHTML = `<strong>${isCorrect ? 'Correct:' : 'Incorrect:'}</strong> ${qObj.rationale}`;
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = currentIdx === QUIZ_DATA.length - 1 ? 'View Final Score & Breakdown →' : 'Next Question →';
+      document.getElementById('quiz-hint').textContent = isCorrect ? 'Well done! Review the explanation or continue.' : 'Review the correct option highlighted in emerald above.';
+    }
+
+    function nextQuestion() {
+      if (currentIdx < QUIZ_DATA.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      document.getElementById('quiz-active-view').style.display = 'none';
+      const summaryView = document.getElementById('quiz-summary-view');
+      summaryView.style.display = 'block';
+
+      const pct = Math.round((score / QUIZ_DATA.length) * 100);
+      document.getElementById('final-score-num').textContent = `${score}/${QUIZ_DATA.length}`;
+      document.getElementById('final-score-pct').textContent = `${pct}%`;
+
+      let gradeTitle = 'Pass — Solid Foundation';
+      let gradeMsg = 'You have demonstrated a working grasp of shift register principles. Review any missed items below and re-test using the interactive lab simulators.';
+      if (pct >= 80) {
+        gradeTitle = 'Distinction Level — HND Ready';
+        gradeMsg = 'Excellent command of synchronous timing, 74HC-series control logic, feedback counters, and multi-chip cascading.';
+      } else if (pct < 50) {
+        gradeTitle = 'Further Lab Practice Recommended';
+        gradeMsg = 'Revisit the interactive timing diagrams in Labs 1–5 to observe clock edges, latching behavior, and mode select pins before retaking.';
+      }
+
+      document.getElementById('final-grade-title').textContent = gradeTitle;
+      document.getElementById('final-grade-msg').textContent = gradeMsg;
+
+      const reviewList = document.getElementById('quiz-review-list');
+      reviewList.innerHTML = '';
+      userSelections.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = `review-item ${item.isCorrect ? 'pass' : 'fail'}`;
+        div.innerHTML = `
+          <strong>Q${i + 1}: ${item.question}</strong><br/>
+          <span style="color:${item.isCorrect ? '#10b981' : '#f43f5e'};">Your Answer: ${item.chosen}</span>
+          ${item.isCorrect ? '' : `<br/><span style="color:#10b981;">Correct Answer: ${item.correct}</span>`}
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+
+    function restartQuiz() {
+      currentIdx = 0;
+      score = 0;
+      answeredCount = 0;
+      userSelections = [];
+      document.getElementById('quiz-summary-view').style.display = 'none';
+      document.getElementById('quiz-active-view').style.display = 'block';
+      renderQuestion();
+    }
+
+    // Initialize Quiz
+    renderQuestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>74HC595 Dual-Clock Latched SIPO &amp; 74HC165 Buffered PISO — HND Electronic Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    main {
+      padding: 1.5rem 1.5rem 0;
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--sans);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--emerald);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--emerald);
+      color: #fff;
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+
+    .tab-btn .tab-title {
+      display: block;
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .tab-btn .tab-meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s;
+    }
+
+    .btn-data {
+      background: var(--surface-alt);
+      color: var(--emerald);
+      border-color: var(--emerald);
+      font-family: var(--mono);
+    }
+    .btn-data.low {
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .btn-srclk {
+      background: var(--emerald);
+      color: #06281e;
+    }
+    .btn-srclk:hover { background: #34d399; }
+
+    .btn-rclk {
+      background: var(--amber);
+      color: #1f1300;
+    }
+    .btn-rclk:hover { background: #fbbf24; }
+
+    .btn-oe {
+      background: var(--surface-alt);
+      color: var(--purple);
+      border-color: var(--purple);
+      font-family: var(--mono);
+    }
+    .btn-oe.highz {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .btn-burst {
+      background: var(--surface-alt);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+    .btn-burst:hover { background: rgba(56, 189, 248, 0.15); }
+
+    .btn-reset {
+      background: var(--surface-alt);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    /* Switch array for 74HC165 parallel inputs */
+    .dip-switches {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--surface-alt);
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .dip-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .dip-btn.on {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .schematic-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Virtual Hardware Output / LED Bar */
+    .hardware-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.9rem 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .led-bank {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .led-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    .led-bulb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #475569;
+      transition: all 0.15s;
+    }
+
+    .led-bulb.on {
+      background: #10b981;
+      border-color: #6ee7b7;
+      box-shadow: 0 0 14px #10b981, inset 0 0 4px #fff;
+    }
+
+    .led-bulb.hiz {
+      background: #0f172a;
+      border: 2px dashed var(--red);
+    }
+
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .status-pill strong {
+      color: var(--emerald);
+    }
+
+    .status-pill strong.warn {
+      color: var(--red);
+    }
+
+    /* Lower Grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 940px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    .waveform-wrap {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+
+    /* Truth / Function Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--amber);
+      padding: 0.6rem 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.55rem 0.45rem;
+      border-bottom: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    tr.active-row {
+      background: rgba(16, 185, 129, 0.2) !important;
+      font-weight: 700;
+    }
+
+    tr.active-row td { color: #fff; }
+
+    /* Theory Cards */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .theory-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .theory-card h3 {
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .theory-card p, .theory-card li {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .theory-card ul {
+      margin-left: 1.15rem;
+      margin-top: 0.4rem;
+    }
+
+    code {
+      font-family: var(--mono);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="top-nav">
+        <a href="index.html" class="back-link">&larr; Back to Shift Register Unit Index</a>
+        <span class="badge">HND Electronic Engineering &bull; Lab 4</span>
+      </div>
+      <h1>Practical Shift Register ICs: 74HC595 Latched SIPO &amp; 74HC165 PISO</h1>
+      <p class="subtitle">
+        Dual-Clock Storage Latch Architecture, Tri-State Bus Buffering (OE&#773;), Anti-Flicker Output Demonstrator &amp; Timing Analyzer
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Mode Tabs -->
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tab-595" onclick="switchIC('595')">
+        <span class="tab-title">1. 74HC595 — Latched SIPO with Tri-State Outputs</span>
+        <span class="tab-meta">Dual Clocks (SRCLK + RCLK) &bull; Output Enable (OE&#773;) &bull; Anti-Ripple Latch</span>
+      </button>
+      <button class="tab-btn" id="tab-165" onclick="switchIC('165')">
+        <span class="tab-title">2. 74HC165 — Parallel-Load PISO with Clock Inhibit</span>
+        <span class="tab-meta">Async Parallel Load (SH/LD&#773;) &bull; Clock Inhibit (CLK INH) &bull; Serial Q<sub>H</sub> Out</span>
+      </button>
+    </div>
+
+    <!-- Controls for 74HC595 -->
+    <div class="controls-panel" id="controls-595">
+      <div class="control-group">
+        <button class="btn btn-data" id="btn-ser" onclick="toggleSER()">SER (D<sub>in</sub>) = 1</button>
+        <button class="btn btn-srclk" onclick="pulseSRCLK()">&#9654; Shift Clock (SRCLK &uarr;)</button>
+        <button class="btn btn-rclk" onclick="pulseRCLK()">&#9889; Latch Clock (RCLK &uarr;)</button>
+        <button class="btn btn-oe" id="btn-oe" onclick="toggleOE()">OE&#773; = 0 (Enabled)</button>
+      </div>
+      <div class="control-group">
+        <button class="btn btn-burst" onclick="burstShiftWord()">Auto-Shift Word 1011 (4 Clocks)</button>
+        <button class="btn btn-reset" onclick="resetIC()">SRCLR&#773; Reset</button>
+      </div>
+    </div>
+
+    <!-- Controls for 74HC165 -->
+    <div class="controls-panel" id="controls-165" style="display:none;">
+      <div class="control-group">
+        <div class="dip-switches">
+          <span>Parallel DIP (P0..P3):</span>
+          <button class="dip-btn on" id="dip-0" onclick="toggleDIP(0)">P0:1</button>
+          <button class="dip-btn" id="dip-1" onclick="toggleDIP(1)">P1:0</button>
+          <button class="dip-btn on" id="dip-2" onclick="toggleDIP(2)">P2:1</button>
+          <button class="dip-btn on" id="dip-3" onclick="toggleDIP(3)">P3:1</button>
+        </div>
+        <button class="btn btn-rclk" id="btn-shld" onclick="pulseSHLD()">&#9889; Async Load (SH/LD&#773; = 0)</button>
+        <button class="btn btn-srclk" onclick="pulse165CLK()">&#9654; Shift Clock (CLK &uarr;)</button>
+        <button class="btn btn-oe" id="btn-clkinh" onclick="toggleCLKINH()">CLK INH = 0 (Active)</button>
+      </div>
+      <div class="control-group">
+        <button class="btn btn-reset" onclick="resetIC()">Clear Stages</button>
+      </div>
+    </div>
+
+    <!-- Internal Architecture Diagram -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 id="arch-title">74HC595 Internal Two-Stage Pipeline: Shift Register &rarr; Storage Latch &rarr; Tri-State Buffer</h2>
+        <div class="legend">
+          <span><span class="dot" style="background:#10b981;"></span>Logic High (1)</span>
+          <span><span class="dot" style="background:#334155;"></span>Logic Low (0)</span>
+          <span><span class="dot" style="background:#f59e0b;"></span>Latch / Load Strobe</span>
+          <span><span class="dot" style="background:#f43f5e;"></span>High-Z (Hi-Z)</span>
+        </div>
+      </div>
+
+      <div class="schematic-wrap">
+        <svg id="arch-svg" viewBox="0 0 1020 335" width="1020" height="335"></svg>
+      </div>
+
+      <!-- Virtual LED / Bus Output Bar -->
+      <div class="hardware-bar" id="hw-bar-595">
+        <div class="led-bank">
+          <span style="font-family:monospace; font-size:0.85rem; color:#94a3b8;">External Output Pins (Driving LEDs):</span>
+          <div class="led-unit"><div class="led-bulb" id="led-0"></div><span>QA</span></div>
+          <div class="led-unit"><div class="led-bulb" id="led-1"></div><span>QB</span></div>
+          <div class="led-unit"><div class="led-bulb" id="led-2"></div><span>QC</span></div>
+          <div class="led-unit"><div class="led-bulb" id="led-3"></div><span>QD</span></div>
+        </div>
+        <div class="status-pill" id="status-595">
+          Shift Reg: <strong>0000</strong> | Storage Latch: <strong>0000</strong> | Bus: <strong>Active</strong>
+        </div>
+      </div>
+
+      <div class="hardware-bar" id="hw-bar-165" style="display:none;">
+        <div class="led-bank">
+          <span style="font-family:monospace; font-size:0.85rem; color:#94a3b8;">Serial MCU Data Pin (Q<sub>H</sub> = Stage 3 Out):</span>
+          <div class="led-unit"><div class="led-bulb" id="led-qh"></div><span>Q<sub>H</sub></span></div>
+        </div>
+        <div class="status-pill" id="status-165">
+          Internal Stages [0..3]: <strong>0000</strong> | Serial Output Q<sub>H</sub>: <strong>0</strong> | Mode: <strong>Shift Enabled</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower Grid: Timing Diagram + Function Table -->
+    <div class="lower-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>Multi-Domain Logic Analyzer Timing Diagram (Last 12 Events)</h2>
+        </div>
+        <div class="waveform-wrap">
+          <svg id="waveform-svg" viewBox="0 0 650 310" width="650" height="310"></svg>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2 id="table-title">74HC595 Synchronized Control Truth Table</h2>
+        </div>
+        <div id="table-container"></div>
+      </div>
+    </div>
+
+    <!-- HND Lecture Notes -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>HND Electronic Engineering — Practical IC Design &amp; Interfacing Notes</h2>
+      </div>
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h3>1. Why Dual-Clock Latching Matters (74HC595)</h3>
+          <p>
+            In an unlatched SIPO register (such as the <code>74HC164</code>), shifting new bits in causes every output pin to toggle rapidly ("ripple"), creating visible LED ghosting or spurious relay triggers.
+          </p>
+          <ul>
+            <li><strong>Stage 1 (<code>SRCLK</code>):</strong> Shifts serial bits quietly into internal D flip-flops.</li>
+            <li><strong>Stage 2 (<code>RCLK</code>):</strong> Transfers the completed word simultaneously into transparent/edge-triggered D latches so external pins update cleanly in one instant.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>2. Tri-State Bus Control (<code>OE&#773;</code>)</h3>
+          <p>
+            Asserting active-low Output Enable high (<code>OE&#773; = 1</code>) disconnects the output drivers into a <strong>High-Impedance (High-Z)</strong> state without erasing internal register data.
+          </p>
+          <ul>
+            <li>Allows multiple 74HC595 chips to share a common parallel data bus.</li>
+            <li>Enables hardware PWM brightness dimming of LED arrays by pulsing <code>OE&#773;</code>.</li>
+          </ul>
+        </div>
+
+        <div class="theory-card">
+          <h3>3. Asynchronous Load &amp; Clock Inhibit (74HC165)</h3>
+          <p>
+            The <code>74HC165</code> captures parallel sensor or switch states immediately when <code>SH/LD&#773; = 0</code> (asynchronous preset/clear steering), requiring no clock edge to sample parallel inputs.
+          </p>
+          <ul>
+            <li><strong>Clock Inhibit (<code>CLK INH</code>):</strong> Internally OR-gated with <code>CLK</code>; holding <code>CLK INH = 1</code> freezes shifting when sharing an SPI clock line with other peripherals.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let activeIC = '595'; // '595' | '165'
+
+    // 74HC595 State
+    let ser = 1;
+    let srReg = [0, 0, 0, 0];     // Internal shift register [FF0..FF3]
+    let latchReg = [0, 0, 0, 0];  // Output storage latch [QA..QD]
+    let oeBar = 0;                // 0 = Enabled, 1 = High-Z
+    let lastEvent595 = 'INIT';
+    let hist595 = [];
+
+    // 74HC165 State
+    let dip = [1, 0, 1, 1];       // Parallel inputs P0..P3
+    let reg165 = [0, 0, 0, 0];    // Internal stages [0..3], Q3 is serial out QH
+    let clkInh = 0;               // 0 = Active, 1 = Inhibited
+    let lastEvent165 = 'INIT';
+    let hist165 = [];
+
+    function record595(evtType) {
+      lastEvent595 = evtType;
+      hist595.push({
+        evt: evtType,
+        ser,
+        srclk: evtType === 'SRCLK' ? 1 : 0,
+        rclk: evtType === 'RCLK' ? 1 : 0,
+        oeBar,
+        out: [...latchReg]
+      });
+      if (hist595.length > 12) hist595.shift();
+    }
+
+    function record165(evtType) {
+      lastEvent165 = evtType;
+      hist165.push({
+        evt: evtType,
+        shld: evtType === 'LOAD' ? 0 : 1,
+        clk: evtType === 'CLK' ? 1 : 0,
+        clkInh,
+        qh: reg165[3]
+      });
+      if (hist165.length > 12) hist165.shift();
+    }
+
+    function switchIC(ic) {
+      activeIC = ic;
+      document.getElementById('tab-595').classList.toggle('active', ic === '595');
+      document.getElementById('tab-165').classList.toggle('active', ic === '165');
+
+      document.getElementById('controls-595').style.display = ic === '595' ? 'flex' : 'none';
+      document.getElementById('controls-165').style.display = ic === '165' ? 'flex' : 'none';
+
+      document.getElementById('hw-bar-595').style.display = ic === '595' ? 'flex' : 'none';
+      document.getElementById('hw-bar-165').style.display = ic === '165' ? 'flex' : 'none';
+
+      renderAll();
+    }
+
+    // 74HC595 Actions
+    function toggleSER() {
+      ser ^= 1;
+      const btn = document.getElementById('btn-ser');
+      btn.textContent = `SER (D_in) = ${ser}`;
+      btn.classList.toggle('low', ser === 0);
+      renderAll();
+    }
+
+    function pulseSRCLK() {
+      srReg = [ser, srReg[0], srReg[1], srReg[2]];
+      record595('SRCLK');
+      renderAll();
+    }
+
+    function pulseRCLK() {
+      latchReg = [...srReg];
+      record595('RCLK');
+      renderAll();
+    }
+
+    function toggleOE() {
+      oeBar ^= 1;
+      const btn = document.getElementById('btn-oe');
+      btn.textContent = oeBar === 0 ? 'OE̅ = 0 (Enabled)' : 'OE̅ = 1 (High-Z)';
+      btn.classList.toggle('highz', oeBar === 1);
+      record595('OE');
+      renderAll();
+    }
+
+    function burstShiftWord() {
+      // Shifts 1, 0, 1, 1 (LSB first so [1,0,1,1] lands in FF0..FF3)
+      const bits = [1, 1, 0, 1];
+      let step = 0;
+      const timer = setInterval(() => {
+        ser = bits[step];
+        const btn = document.getElementById('btn-ser');
+        btn.textContent = `SER (D_in) = ${ser}`;
+        btn.classList.toggle('low', ser === 0);
+        pulseSRCLK();
+        step++;
+        if (step >= bits.length) {
+          clearInterval(timer);
+        }
+      }, 320);
+    }
+
+    // 74HC165 Actions
+    function toggleDIP(idx) {
+      dip[idx] ^= 1;
+      const btn = document.getElementById('dip-' + idx);
+      btn.textContent = `P${idx}:${dip[idx]}`;
+      btn.classList.toggle('on', dip[idx] === 1);
+      renderAll();
+    }
+
+    function pulseSHLD() {
+      reg165 = [...dip];
+      record165('LOAD');
+      renderAll();
+    }
+
+    function pulse165CLK() {
+      if (clkInh === 1) {
+        record165('INH');
+      } else {
+        // Shift right toward Q3 (QH), shifting 0 into serial DS input
+        reg165 = [0, reg165[0], reg165[1], reg165[2]];
+        record165('CLK');
+      }
+      renderAll();
+    }
+
+    function toggleCLKINH() {
+      clkInh ^= 1;
+      const btn = document.getElementById('btn-clkinh');
+      btn.textContent = clkInh === 0 ? 'CLK INH = 0 (Active)' : 'CLK INH = 1 (Frozen)';
+      btn.classList.toggle('highz', clkInh === 1);
+      record165('INH_TOG');
+      renderAll();
+    }
+
+    function resetIC() {
+      if (activeIC === '595') {
+        srReg = [0, 0, 0, 0];
+        record595('SRCLR');
+      } else {
+        reg165 = [0, 0, 0, 0];
+        record165('CLR');
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      if (activeIC === '595') {
+        document.getElementById('arch-title').textContent = '74HC595 Internal Two-Stage Pipeline: Shift Register → Storage Latch → Tri-State Buffer';
+        document.getElementById('table-title').textContent = '74HC595 Synchronized Control Truth Table';
+        render595Schematic();
+        render595HardwareBar();
+        render595Waveform();
+        render595Table();
+      } else {
+        document.getElementById('arch-title').textContent = '74HC165 Asynchronous Parallel-Load PISO Architecture with Clock Inhibit Gate';
+        document.getElementById('table-title').textContent = '74HC165 Synchronized Control Truth Table';
+        render165Schematic();
+        render165HardwareBar();
+        render165Waveform();
+        render165Table();
+      }
+    }
+
+    function render595Schematic() {
+      const svg = document.getElementById('arch-svg');
+      const HIGH = '#10b981';
+      const LOW = '#475569';
+      const LATCH = '#f59e0b';
+      const HIZ = '#f43f5e';
+      const xs = [165, 375, 585, 795];
+      let html = '';
+
+      // Stage 1 Boundary Box
+      html += `<rect x="130" y="14" width="840" height="118" rx="8" fill="rgba(16,185,129,0.04)" stroke="#334155" stroke-dasharray="5,4" />`;
+      html += `<text x="145" y="32" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold">STAGE 1: 4-BIT SERIAL SHIFT REGISTER (Clocked by SRCLK ↑)</text>`;
+
+      // Stage 2 Boundary Box
+      html += `<rect x="130" y="148" width="840" height="105" rx="8" fill="rgba(245,158,11,0.04)" stroke="#334155" stroke-dasharray="5,4" />`;
+      html += `<text x="145" y="166" fill="#f59e0b" font-family="monospace" font-size="11" font-weight="bold">STAGE 2: 4-BIT OUTPUT STORAGE LATCH (Clocked by RCLK ↑ — Holds Outputs Steady)</text>`;
+
+      // Serial Input Line SER -> FF0
+      const serCol = ser === 1 ? HIGH : LOW;
+      html += `<line x1="25" y1="78" x2="165" y2="78" stroke="${serCol}" stroke-width="3" />`;
+      html += `<text x="25" y="70" fill="${serCol}" font-family="monospace" font-size="12" font-weight="bold">SER = ${ser}</text>`;
+
+      // Common SRCLK line
+      html += `<line x1="25" y1="118" x2="860" y2="118" stroke="#38bdf8" stroke-width="2" />`;
+      html += `<text x="25" y="112" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">SRCLK (↑)</text>`;
+
+      // Common RCLK line
+      html += `<line x1="25" y1="238" x2="860" y2="238" stroke="${LATCH}" stroke-width="2" />`;
+      html += `<text x="25" y="232" fill="${LATCH}" font-family="monospace" font-size="11" font-weight="bold">RCLK (↑)</text>`;
+
+      // Common OE_bar line
+      const oeCol = oeBar === 0 ? '#a78bfa' : HIZ;
+      html += `<line x1="25" y1="286" x2="885" y2="286" stroke="${oeCol}" stroke-width="2" />`;
+      html += `<text x="25" y="280" fill="${oeCol}" font-family="monospace" font-size="11" font-weight="bold">OE̅ = ${oeBar} (${oeBar === 0 ? 'ON' : 'Hi-Z'})</text>`;
+
+      const pinNames = ['QA', 'QB', 'QC', 'QD'];
+
+      for (let i = 0; i < 4; i++) {
+        const x = xs[i];
+        const srBit = srReg[i];
+        const lBit = latchReg[i];
+        const srCol = srBit === 1 ? HIGH : LOW;
+        const lCol = lBit === 1 ? HIGH : LOW;
+
+        // Shift Register FF Box
+        html += `<rect x="${x}" y="44" width="110" height="62" rx="5" fill="#1e293b" stroke="${srCol}" stroke-width="2.2" />`;
+        html += `<text x="${x + 55}" y="62" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">SR-FF${i}</text>`;
+        html += `<text x="${x + 55}" y="87" text-anchor="middle" fill="${srBit === 1 ? HIGH : '#cbd5e1'}" font-family="monospace" font-size="16" font-weight="bold">${srBit}</text>`;
+
+        // SRCLK Tap
+        html += `<line x1="${x + 55}" y1="106" x2="${x + 55}" y2="118" stroke="#38bdf8" stroke-width="2" />`;
+
+        // Inter-stage Shift Wire
+        const nextX = i < 3 ? xs[i + 1] : x + 155;
+        html += `<line x1="${x + 110}" y1="78" x2="${nextX}" y2="78" stroke="${srCol}" stroke-width="3" />`;
+        if (i === 3) {
+          html += `<text x="${nextX + 5}" y="82" fill="${srCol}" font-family="monospace" font-size="11" font-weight="bold">QH'</text>`;
+        }
+
+        // Vertical transfer tap from SR-FF to Storage Latch
+        html += `<line x1="${x + 125}" y1="78" x2="${x + 125}" y2="140" stroke="${srCol}" stroke-width="2" />`;
+        html += `<polyline points="${x + 125},140 ${x + 55},140 ${x + 55},174" fill="none" stroke="${srCol}" stroke-width="2" />`;
+        html += `<circle cx="${x + 125}" cy="78" r="3.5" fill="${srCol}" />`;
+
+        // Storage Latch Box
+        html += `<rect x="${x}" y="174" width="110" height="52" rx="5" fill="#1e293b" stroke="${lBit === 1 ? LATCH : '#475569'}" stroke-width="2.2" />`;
+        html += `<text x="${x + 55}" y="191" text-anchor="middle" fill="#f59e0b" font-family="monospace" font-size="10">LATCH ${i}</text>`;
+        html += `<text x="${x + 55}" y="214" text-anchor="middle" fill="${lBit === 1 ? HIGH : '#cbd5e1'}" font-family="monospace" font-size="15" font-weight="bold">${lBit}</text>`;
+
+        // RCLK Tap
+        html += `<line x1="${x + 55}" y1="226" x2="${x + 55}" y2="238" stroke="${LATCH}" stroke-width="2" />`;
+
+        // Wire to Tri-State Buffer
+        html += `<line x1="${x + 55}" y1="226" x2="${x + 55}" y2="270" stroke="${lCol}" stroke-width="2.5" />`;
+
+        // Tri-State Buffer Triangle (pointing down at x+55, y=270..298)
+        html += `<polygon points="${x + 38},270 ${x + 72},270 ${x + 55},298" fill="#0f172a" stroke="${oeCol}" stroke-width="2" />`;
+        // Inverted OE bubble on left of triangle
+        html += `<circle cx="${x + 41}" cy="286" r="4" fill="#0f172a" stroke="${oeCol}" stroke-width="2" />`;
+
+        // Final Output Pin Stub
+        const outCol = oeBar === 1 ? HIZ : lCol;
+        const outLabel = oeBar === 1 ? 'Hi-Z' : `${pinNames[i]}=${lBit}`;
+        html += `<line x1="${x + 55}" y1="298" x2="${x + 55}" y2="314" stroke="${outCol}" stroke-width="3" />`;
+        html += `<rect x="${x + 25}" y="312" width="60" height="20" rx="4" fill="${oeBar === 1 ? 'rgba(244,63,94,0.18)' : (lBit === 1 ? HIGH : '#1e293b')}" />`;
+        html += `<text x="${x + 55}" y="326" text-anchor="middle" fill="${oeBar === 1 ? HIZ : (lBit === 1 ? '#06281e' : '#94a3b8')}" font-family="monospace" font-size="11" font-weight="bold">${outLabel}</text>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function render165Schematic() {
+      const svg = document.getElementById('arch-svg');
+      const HIGH = '#10b981';
+      const LOW = '#475569';
+      const LATCH = '#f59e0b';
+      const xs = [180, 385, 590, 795];
+      let html = '';
+
+      // Async SH/LD_bar line
+      html += `<line x1="25" y1="35" x2="870" y2="35" stroke="${LATCH}" stroke-width="2" />`;
+      html += `<text x="25" y="28" fill="${LATCH}" font-family="monospace" font-size="11" font-weight="bold">SH/LD̅ (Async Parallel Load)</text>`;
+
+      // Clock Inhibit OR Gate into CLK line
+      const inhCol = clkInh === 1 ? '#f43f5e' : '#38bdf8';
+      html += `<text x="25" y="232" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">CLK</text>`;
+      html += `<line x1="65" y1="228" x2="105" y2="228" stroke="#38bdf8" stroke-width="2" />`;
+      html += `<text x="25" y="256" fill="${inhCol}" font-family="monospace" font-size="11" font-weight="bold">CLK INH=${clkInh}</text>`;
+      html += `<line x1="95" y1="252" x2="105" y2="252" stroke="${inhCol}" stroke-width="2" />`;
+
+      // OR Gate Symbol
+      html += `<path d="M 103,220 Q 112,240 103,260 Q 128,260 140,240 Q 128,220 103,220 Z" fill="#1e293b" stroke="${inhCol}" stroke-width="2" />`;
+      html += `<text x="112" y="244" fill="#cbd5e1" font-family="monospace" font-size="9" font-weight="bold">OR</text>`;
+
+      // Gated Clock Line across all 4 stages
+      html += `<line x1="140" y1="240" x2="860" y2="240" stroke="${inhCol}" stroke-width="2.2" />`;
+
+      // Serial DS = 0 into Stage 0
+      html += `<line x1="95" y1="145" x2="180" y2="145" stroke="${LOW}" stroke-width="2.5" />`;
+      html += `<text x="45" y="149" fill="#94a3b8" font-family="monospace" font-size="11">DS = 0</text>`;
+
+      for (let i = 0; i < 4; i++) {
+        const x = xs[i];
+        const bit = reg165[i];
+        const pVal = dip[i];
+        const col = bit === 1 ? HIGH : LOW;
+        const pCol = pVal === 1 ? HIGH : LOW;
+
+        // Parallel Input Pin P_i entering top
+        html += `<line x1="${x + 55}" y1="55" x2="${x + 55}" y2="95" stroke="${pCol}" stroke-width="2.5" />`;
+        html += `<rect x="${x + 33}" y="46" width="44" height="20" rx="4" fill="${pVal === 1 ? 'rgba(16,185,129,0.2)' : '#1e293b'}" stroke="${pCol}" />`;
+        html += `<text x="${x + 55}" y="60" text-anchor="middle" fill="${pVal === 1 ? HIGH : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="bold">P${i}=${pVal}</text>`;
+
+        // Async Load Steering connection
+        html += `<line x1="${x + 25}" y1="35" x2="${x + 25}" y2="95" stroke="${LATCH}" stroke-width="1.8" stroke-dasharray="3,2" />`;
+
+        // Flip-Flop Stage Box
+        html += `<rect x="${x}" y="95" width="110" height="95" rx="6" fill="#1e293b" stroke="${col}" stroke-width="2.5" />`;
+        html += `<text x="${x + 55}" y="116" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">STAGE ${i}</text>`;
+        html += `<text x="${x + 55}" y="150" text-anchor="middle" fill="${bit === 1 ? HIGH : '#cbd5e1'}" font-family="monospace" font-size="18" font-weight="bold">${bit}</text>`;
+        html += `<text x="${x + 55}" y="176" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">Q${i}</text>`;
+
+        // Clock tap
+        html += `<line x1="${x + 55}" y1="190" x2="${x + 55}" y2="240" stroke="${inhCol}" stroke-width="2" />`;
+
+        // Inter-stage shift line
+        const nextX = i < 3 ? xs[i + 1] : x + 165;
+        html += `<line x1="${x + 110}" y1="145" x2="${nextX}" y2="145" stroke="${col}" stroke-width="3" />`;
+        if (i === 3) {
+          html += `<rect x="${nextX}" y="132" width="54" height="26" rx="4" fill="${bit === 1 ? HIGH : '#1e293b'}" />`;
+          html += `<text x="${nextX + 27}" y="149" text-anchor="middle" fill="${bit === 1 ? '#06281e' : '#94a3b8'}" font-family="monospace" font-size="12" font-weight="bold">QH=${bit}</text>`;
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function render595HardwareBar() {
+      for (let i = 0; i < 4; i++) {
+        const led = document.getElementById('led-' + i);
+        led.className = 'led-bulb';
+        if (oeBar === 1) {
+          led.classList.add('hiz');
+        } else if (latchReg[i] === 1) {
+          led.classList.add('on');
+        }
+      }
+
+      const busState = oeBar === 1 ? '<strong class="warn">High-Z (Disconnected)</strong>' : '<strong>Active Driven</strong>';
+      document.getElementById('status-595').innerHTML =
+        `Shift Reg: <strong>${srReg.join('')}</strong> | Storage Latch: <strong>${latchReg.join('')}</strong> | Bus: ${busState}`;
+    }
+
+    function render165HardwareBar() {
+      const led = document.getElementById('led-qh');
+      led.className = 'led-bulb' + (reg165[3] === 1 ? ' on' : '');
+      const modeText = clkInh === 1 ? '<strong class="warn">Clock Inhibited</strong>' : '<strong>Shift Ready</strong>';
+      document.getElementById('status-165').innerHTML =
+        `Internal Stages [0..3]: <strong>${reg165.join('')}</strong> | Serial Output Q<sub>H</sub>: <strong>${reg165[3]}</strong> | Status: ${modeText}`;
+    }
+
+    function render595Waveform() {
+      const svg = document.getElementById('waveform-svg');
+      const rows = ['SER', 'SRCLK', 'RCLK', 'OE̅', 'QA', 'QB', 'QC', 'QD'];
+      const startX = 75;
+      const stepW = 46;
+      const rowH = 35;
+      let html = '';
+
+      for (let c = 0; c < 12; c++) {
+        const x = startX + c * stepW;
+        html += `<line x1="${x}" y1="15" x2="${x}" y2="298" stroke="#1e293b" stroke-width="1" />`;
+      }
+
+      rows.forEach((label, rIdx) => {
+        const baseY = 18 + rIdx * rowH;
+        const yHigh = baseY + 5;
+        const yLow = baseY + 23;
+        const yMid = baseY + 14;
+
+        const labelCol = label === 'SRCLK' ? '#38bdf8' : label === 'RCLK' ? '#f59e0b' : label === 'OE̅' ? '#a78bfa' : '#cbd5e1';
+        html += `<text x="10" y="${baseY + 18}" fill="${labelCol}" font-family="monospace" font-size="11" font-weight="bold">${label}</text>`;
+        html += `<line x1="${startX}" y1="${baseY + 28}" x2="${startX + 12 * stepW}" y2="${baseY + 28}" stroke="#1e293b" stroke-width="1" />`;
+
+        if (hist595.length === 0) return;
+
+        let pathD = '';
+        let hizSegments = '';
+
+        hist595.forEach((h, idx) => {
+          const x0 = startX + idx * stepW;
+          const xMid = x0 + stepW * 0.45;
+          const x1 = x0 + stepW;
+
+          if (label === 'SRCLK' || label === 'RCLK') {
+            const active = label === 'SRCLK' ? h.srclk === 1 : h.rclk === 1;
+            if (idx === 0) pathD += `M ${x0},${yLow} `;
+            if (active) {
+              pathD += `L ${x0},${yLow} L ${x0},${yHigh} L ${xMid},${yHigh} L ${xMid},${yLow} L ${x1},${yLow} `;
+            } else {
+              pathD += `L ${x1},${yLow} `;
+            }
+          } else if (label === 'SER' || label === 'OE̅') {
+            const val = label === 'SER' ? h.ser : h.oeBar;
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          } else {
+            // QA..QD outputs (can be High-Z when oeBar === 1)
+            const qIdx = rIdx - 4;
+            if (h.oeBar === 1) {
+              hizSegments += `<line x1="${x0}" y1="${yMid}" x2="${x1}" y2="${yMid}" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="4,3" />`;
+              pathD += `M ${x1},${yMid} `;
+            } else {
+              const val = h.out[qIdx];
+              const y = val === 1 ? yHigh : yLow;
+              if (idx === 0 || hist595[idx - 1].oeBar === 1) {
+                pathD += `M ${x0},${y} L ${x1},${y} `;
+              } else {
+                pathD += `L ${x0},${y} L ${x1},${y} `;
+              }
+            }
+          }
+        });
+
+        const strokeCol = label === 'SRCLK' ? '#38bdf8' : label === 'RCLK' ? '#f59e0b' : label === 'OE̅' ? '#a78bfa' : '#10b981';
+        html += `<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="2.2" />`;
+        html += hizSegments;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function render165Waveform() {
+      const svg = document.getElementById('waveform-svg');
+      const rows = ['SH/LD̅', 'CLK INH', 'CLK', 'QH (Out)'];
+      const startX = 85;
+      const stepW = 45;
+      const rowH = 65;
+      let html = '';
+
+      for (let c = 0; c < 12; c++) {
+        const x = startX + c * stepW;
+        html += `<line x1="${x}" y1="15" x2="${x}" y2="285" stroke="#1e293b" stroke-width="1" />`;
+      }
+
+      rows.forEach((label, rIdx) => {
+        const baseY = 22 + rIdx * rowH;
+        const yHigh = baseY + 10;
+        const yLow = baseY + 42;
+
+        const labelCol = label === 'SH/LD̅' ? '#f59e0b' : label === 'CLK' ? '#38bdf8' : label === 'CLK INH' ? '#f43f5e' : '#10b981';
+        html += `<text x="10" y="${baseY + 30}" fill="${labelCol}" font-family="monospace" font-size="11" font-weight="bold">${label}</text>`;
+        html += `<line x1="${startX}" y1="${baseY + 52}" x2="${startX + 12 * stepW}" y2="${baseY + 52}" stroke="#1e293b" stroke-width="1" />`;
+
+        if (hist165.length === 0) return;
+
+        let pathD = '';
+        hist165.forEach((h, idx) => {
+          const x0 = startX + idx * stepW;
+          const xMid = x0 + stepW * 0.45;
+          const x1 = x0 + stepW;
+
+          if (label === 'SH/LD̅') {
+            if (idx === 0) pathD += `M ${x0},${yHigh} `;
+            if (h.shld === 0) {
+              pathD += `L ${x0},${yHigh} L ${x0},${yLow} L ${xMid},${yLow} L ${xMid},${yHigh} L ${x1},${yHigh} `;
+            } else {
+              pathD += `L ${x1},${yHigh} `;
+            }
+          } else if (label === 'CLK') {
+            if (idx === 0) pathD += `M ${x0},${yLow} `;
+            if (h.clk === 1) {
+              pathD += `L ${x0},${yLow} L ${x0},${yHigh} L ${xMid},${yHigh} L ${xMid},${yLow} L ${x1},${yLow} `;
+            } else {
+              pathD += `L ${x1},${yLow} `;
+            }
+          } else {
+            const val = label === 'CLK INH' ? h.clkInh : h.qh;
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          }
+        });
+
+        html += `<path d="${pathD}" fill="none" stroke="${labelCol}" stroke-width="2.4" />`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function render595Table() {
+      const rows = [
+        { srclk: '↑', rclk: 'X', oe: '0', action: 'Shift SER into internal SR-FF0 (Outputs hold)', active: lastEvent595 === 'SRCLK' && oeBar === 0 },
+        { srclk: 'X', rclk: '↑', oe: '0', action: 'Copy SR-FF[0..3] into Storage Latch QA..QD', active: lastEvent595 === 'RCLK' && oeBar === 0 },
+        { srclk: 'X', rclk: 'X', oe: '1', action: 'Outputs QA..QD enter High-Impedance (Hi-Z)', active: oeBar === 1 },
+        { srclk: 'X', rclk: 'X', oe: '0', action: 'Normal Output Enable (Latch drives pins)', active: oeBar === 0 && lastEvent595 !== 'SRCLK' && lastEvent595 !== 'RCLK' }
+      ];
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>SRCLK</th>
+              <th>RCLK</th>
+              <th>OE&#773;</th>
+              <th>Hardware Operation</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      rows.forEach(r => {
+        html += `
+          <tr class="${r.active ? 'active-row' : ''}">
+            <td>${r.srclk}</td>
+            <td>${r.rclk}</td>
+            <td>${r.oe}</td>
+            <td style="text-align:left;">${r.action}</td>
+          </tr>
+        `;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('table-container').innerHTML = html;
+    }
+
+    function render165Table() {
+      const rows = [
+        { shld: '0', inh: 'X', clk: 'X', action: 'Asynchronous Parallel Load (P0..P3 → Stages)', active: lastEvent165 === 'LOAD' },
+        { shld: '1', inh: '1', clk: 'X', action: 'Clock Inhibited — All stages hold state', active: clkInh === 1 && lastEvent165 !== 'LOAD' },
+        { shld: '1', inh: '0', clk: '↑', action: 'Synchronous Shift Right toward serial out QH', active: clkInh === 0 && lastEvent165 === 'CLK' },
+        { shld: '1', inh: '0', clk: '0', action: 'Idle / Ready for next rising CLK edge', active: clkInh === 0 && lastEvent165 !== 'LOAD' && lastEvent165 !== 'CLK' }
+      ];
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>SH/LD&#773;</th>
+              <th>CLK INH</th>
+              <th>CLK</th>
+              <th>Hardware Operation</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      rows.forEach(r => {
+        html += `
+          <tr class="${r.active ? 'active-row' : ''}">
+            <td>${r.shld}</td>
+            <td>${r.inh}</td>
+            <td>${r.clk}</td>
+            <td style="text-align:left;">${r.action}</td>
+          </tr>
+        `;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('table-container').innerHTML = html;
+    }
+
+    // Initial state record & render
+    record595('INIT');
+    record165('INIT');
+    renderAll();
+  </script>
+</body>
+</html>

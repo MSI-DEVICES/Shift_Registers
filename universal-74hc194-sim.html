@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Mode Universal Shift Register (74HC194 Architecture) — HND Electronic Engineering</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    main {
+      padding: 1.5rem 1.5rem 0;
+    }
+
+    /* Control Signals & Data Bus Panel */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .ctrl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .ctrl-title {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .ctrl-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s;
+    }
+
+    .btn:hover { border-color: var(--blue); }
+
+    .btn-async {
+      font-family: var(--mono);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-async.active-low {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .mode-btn {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 0.45rem 0.7rem;
+      flex: 1 1 46%;
+      justify-content: flex-start;
+    }
+
+    .mode-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-clock {
+      background: var(--emerald);
+      color: #06281e;
+      border-color: var(--emerald);
+    }
+    .btn-clock:hover { background: #34d399; }
+
+    .btn-auto {
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+    .btn-auto.running {
+      background: var(--blue);
+      color: #0b1120;
+    }
+
+    .bit-pill {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 0.38rem 0.65rem;
+      border-radius: 5px;
+      background: var(--surface-alt);
+      border: 1px solid #475569;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .bit-pill.on {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.15);
+      font-weight: 700;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .schematic-wrap, .waveform-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Lower Grid: Truth Table + Logic Analyzer */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.25fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--emerald);
+      padding: 0.55rem 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.5rem 0.35rem;
+      border-bottom: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.active-row {
+      background: rgba(16, 185, 129, 0.22) !important;
+      font-weight: 700;
+    }
+    tr.active-row td { color: #fff; }
+
+    tr.restricted-row.active-row {
+      background: rgba(244, 63, 94, 0.26) !important;
+    }
+
+    /* Lecture & Lab Notes */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .note-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+
+    .note-card h3 {
+      color: var(--blue);
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .note-card p, .note-card li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .note-card ul {
+      margin-left: 1.1rem;
+      margin-top: 0.45rem;
+    }
+
+    .note-card li { margin-bottom: 0.35rem; }
+
+    code {
+      font-family: var(--mono);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="top-nav">
+        <a href="index.html" class="back-link">&larr; Back to Shift Register Unit Index</a>
+        <span class="badge">HND Electronic Engineering &bull; Lab 2 &bull; IC Ref: 74HC194</span>
+      </div>
+      <h1>4-Bit Universal Shift Register (Bidirectional + Async Controls)</h1>
+      <p class="subtitle">
+        Interactive Gate-Level Architecture, Timing &amp; Truth Table — HND Electronic Engineering
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Control Signals & Data Bus -->
+    <div class="controls-grid">
+
+      <!-- Asynchronous Overrides -->
+      <div class="ctrl-card">
+        <span class="ctrl-title">Asynchronous Overrides (Active-Low)</span>
+        <div class="ctrl-row">
+          <button class="btn btn-async" id="btn-clr" onclick="toggleCLR()">CLR&#773; = 1 (Inactive)</button>
+          <button class="btn btn-async" id="btn-pre" onclick="togglePRE()">PRE&#773; = 1 (Inactive)</button>
+        </div>
+        <span class="ctrl-hint">Immediate clock-independent override when asserted Low (0).</span>
+      </div>
+
+      <!-- Synchronous Mode Select -->
+      <div class="ctrl-card">
+        <span class="ctrl-title">Synchronous Mode Select (S<sub>1</sub>, S<sub>0</sub>)</span>
+        <div class="ctrl-row">
+          <button class="btn mode-btn" id="mode-00" onclick="setMode(0,0)">0: Hold / Inhibit</button>
+          <button class="btn mode-btn active" id="mode-01" onclick="setMode(0,1)">1: Shift Right (Q0&rarr;Q3)</button>
+          <button class="btn mode-btn" id="mode-10" onclick="setMode(1,0)">2: Shift Left (Q3&rarr;Q0)</button>
+          <button class="btn mode-btn" id="mode-11" onclick="setMode(1,1)">3: Parallel Load</button>
+        </div>
+      </div>
+
+      <!-- Master Clock -->
+      <div class="ctrl-card">
+        <span class="ctrl-title">Master Clock (Positive-Edge Triggered)</span>
+        <div class="ctrl-row">
+          <button class="btn btn-clock" onclick="stepClock()">&#9654; Clock Pulse (&uarr;)</button>
+          <button class="btn btn-auto" id="btn-auto" onclick="toggleAuto()">Auto Clock: OFF</button>
+        </div>
+        <span class="ctrl-hint" style="font-family:monospace;">Current State [Q0..Q3]: <strong id="state-readout" style="color:#10b981;">0000</strong> | Events: <strong id="evt-count" style="color:#38bdf8;">0</strong></span>
+      </div>
+
+      <!-- Serial & Parallel Data Inputs -->
+      <div class="ctrl-card">
+        <span class="ctrl-title">Serial Shift &amp; Parallel Data Inputs (D<sub>0</sub> &ndash; D<sub>3</sub>)</span>
+        <div class="ctrl-row">
+          <button class="bit-pill on" id="btn-dsr" onclick="toggleDSR()">D<sub>SR</sub> (Right) = 1</button>
+          <button class="bit-pill" id="btn-dsl" onclick="toggleDSL()">D<sub>SL</sub> (Left) = 0</button>
+        </div>
+        <div class="ctrl-row">
+          <button class="bit-pill on" id="d-0" onclick="toggleD(0)">D0:1</button>
+          <button class="bit-pill" id="d-1" onclick="toggleD(1)">D1:0</button>
+          <button class="bit-pill on" id="d-2" onclick="toggleD(2)">D2:1</button>
+          <button class="bit-pill on" id="d-3" onclick="toggleD(3)">D3:1</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 4-to-1 Multiplexer & Cascaded D Flip-Flop Schematic -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>4-to-1 Multiplexer &amp; Cascaded D Flip-Flop Schematic (74HC194)</h2>
+        <div class="legend">
+          <span><span class="dot" style="background:#10b981;"></span>Active High = Emerald</span>
+          <span><span class="dot" style="background:#334155;"></span>Logic Low = Slate</span>
+          <span><span class="dot" style="background:#f43f5e;"></span>Active Low Override = Red</span>
+        </div>
+      </div>
+      <div class="schematic-wrap">
+        <svg id="schematic-svg" viewBox="0 0 1000 315" width="1000" height="315"></svg>
+      </div>
+    </div>
+
+    <!-- Truth Table + Logic Analyzer Timing Diagram -->
+    <div class="lower-grid">
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>Synchronized Function Truth Table (Live Active Row)</h2>
+          <span style="font-family:monospace; font-size:0.75rem; color:#94a3b8;">X = Don't Care | &uarr; = Rising Edge</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;">Operating Mode</th>
+                <th>CLR&#773;</th>
+                <th>PRE&#773;</th>
+                <th>S<sub>1</sub></th>
+                <th>S<sub>0</sub></th>
+                <th>CLK</th>
+                <th>Q<sub>0</sub><sup>+</sup></th>
+                <th>Q<sub>1</sub><sup>+</sup></th>
+                <th>Q<sub>2</sub><sup>+</sup></th>
+                <th>Q<sub>3</sub><sup>+</sup></th>
+              </tr>
+            </thead>
+            <tbody id="truth-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0;">
+        <div class="panel-header">
+          <h2>Logic Analyzer Timing Diagram (Including Async CLR&#773; &amp; PRE&#773; — Last 12 Events)</h2>
+        </div>
+        <div class="waveform-wrap">
+          <svg id="waveform-svg" viewBox="0 0 600 310" width="600" height="310"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- HND Lecture & Laboratory Notes -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>HND Electronic Engineering — Lecture &amp; Laboratory Notes: Universal Shift Registers</h2>
+        <span style="font-family:monospace; font-size:0.8rem; color:#94a3b8;">Unit Reference: Sequential Logic Design &amp; MSI/CMOS Integrated Circuits (74HC194 Architecture)</span>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <h3>1. 4-to-1 Multiplexer Steering Architecture</h3>
+          <p>
+            A universal shift register combines all four classic configurations (<strong>SISO, SIPO, PISO, and PIPO</strong>) into a single device by placing a <strong>4-to-1 multiplexer</strong> ahead of each D flip-flop's data input (<code>D_ff</code>).
+          </p>
+          <ul>
+            <li><code>S1 S0 = 00</code> <strong>(Hold):</strong> Routes each stage's own output <code>Q_n</code> back into <code>D_n</code>, preserving data across active clock edges without gating the clock line (avoiding clock skew).</li>
+            <li><code>S1 S0 = 01</code> <strong>(Shift Right):</strong> Routes <code>D_SR &rarr; FF0</code> and <code>Q_{n-1} &rarr; FF_n</code>, shifting bits toward <code>Q3</code>.</li>
+            <li><code>S1 S0 = 10</code> <strong>(Shift Left):</strong> Routes <code>D_SL &rarr; FF3</code> and <code>Q_{n+1} &rarr; FF_n</code>, shifting bits toward <code>Q0</code>.</li>
+            <li><code>S1 S0 = 11</code> <strong>(Parallel Load):</strong> Connects external bus lines <code>D0&ndash;D3</code> directly to <code>FF0&ndash;FF3</code> for synchronous word capture.</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h3>2. Asynchronous Overrides (CLR&#773; and PRE&#773;)</h3>
+          <p>
+            Active-low asynchronous inputs bypass the synchronous D inputs, multiplexers, and clock edge circuitry to force internal SR latch states immediately.
+          </p>
+          <ul>
+            <li><strong>Asynchronous Clear (<code>CLR&#773; = 0</code>):</strong> Forces <code>Q0&ndash;Q3 = 0</code> within propagation delay <code>t_pHL</code>, regardless of clock state.</li>
+            <li><strong>Asynchronous Preset (<code>PRE&#773; = 0</code>):</strong> Forces <code>Q0&ndash;Q3 = 1</code> immediately, useful for power-on initialization or active-low mask generation.</li>
+            <li><strong>Restricted State (<code>CLR&#773; = 0 &amp; PRE&#773; = 0</code>):</strong> Asserting both low simultaneously forces both <code>Q</code> and <code>Q&#773;</code> high (<code>1*</code>), creating a race condition when released.</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h3>3. Arithmetic Bit-Shifting Significance</h3>
+          <p>
+            In digital signal processing and ALU design, bidirectional shift registers perform rapid integer multiplication and division by powers of two:
+          </p>
+          <ul>
+            <li><strong>Logical Shift Left (1 bit):</strong> Equivalent to multiplying an unsigned binary integer by <code>2^1 = 2</code> (provided no overflow occurs out of the MSB).</li>
+            <li><strong>Logical Shift Right (1 bit):</strong> Equivalent to integer division by <code>2^1 = 2</code> (truncating the LSB remainder).</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h3>4. Multi-Chip Cascading &amp; Ring Counters</h3>
+          <p>
+            Universal shift registers are designed for modular expansion and sequence generation in industrial control systems:
+          </p>
+          <ul>
+            <li><strong>8-Bit / 16-Bit Cascading:</strong> Connect <code>Q3</code> of the lower chip to <code>D_SR</code> of the upper chip (for shift right) and <code>Q0</code> of the upper chip to <code>D_SL</code> of the lower chip (for shift left), sharing common <code>CLK</code>, <code>S1</code>, <code>S0</code>, and <code>CLR&#773;</code> lines.</li>
+            <li><strong>Johnson / Ring Counters:</strong> Feeding <code>Q3</code> (or <code>Q3&#773;</code>) back into <code>D_SR</code> creates self-stepping modulo-4 or modulo-8 state sequencers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    let q = [0, 0, 0, 0];
+    let clrBar = 1;
+    let preBar = 1;
+    let s1 = 0;
+    let s0 = 1;
+    let dsr = 1;
+    let dsl = 0;
+    let dBus = [1, 0, 1, 1];
+    let evtCount = 0;
+    let autoTimer = null;
+    let history = [];
+
+    function applyAsyncOverrides() {
+      if (clrBar === 0 && preBar === 0) {
+        q = [1, 1, 1, 1];
+      } else if (clrBar === 0) {
+        q = [0, 0, 0, 0];
+      } else if (preBar === 0) {
+        q = [1, 1, 1, 1];
+      }
+    }
+
+    function recordHistory(evtType) {
+      history.push({
+        evt: evtType,
+        num: evtCount,
+        clrBar,
+        preBar,
+        q: [...q]
+      });
+      if (history.length > 12) history.shift();
+    }
+
+    function toggleCLR() {
+      clrBar ^= 1;
+      const btn = document.getElementById('btn-clr');
+      btn.textContent = clrBar === 1 ? 'CLR̅ = 1 (Inactive)' : 'CLR̅ = 0 (ACTIVE)';
+      btn.classList.toggle('active-low', clrBar === 0);
+      applyAsyncOverrides();
+      evtCount++;
+      recordHistory('ASYNC');
+      renderAll();
+    }
+
+    function togglePRE() {
+      preBar ^= 1;
+      const btn = document.getElementById('btn-pre');
+      btn.textContent = preBar === 1 ? 'PRE̅ = 1 (Inactive)' : 'PRE̅ = 0 (ACTIVE)';
+      btn.classList.toggle('active-low', preBar === 0);
+      applyAsyncOverrides();
+      evtCount++;
+      recordHistory('ASYNC');
+      renderAll();
+    }
+
+    function setMode(newS1, newS0) {
+      s1 = newS1;
+      s0 = newS0;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`mode-${s1}${s0}`).classList.add('active');
+      renderAll();
+    }
+
+    function toggleDSR() {
+      dsr ^= 1;
+      const btn = document.getElementById('btn-dsr');
+      btn.innerHTML = `D<sub>SR</sub> (Right) = ${dsr}`;
+      btn.classList.toggle('on', dsr === 1);
+      renderAll();
+    }
+
+    function toggleDSL() {
+      dsl ^= 1;
+      const btn = document.getElementById('btn-dsl');
+      btn.innerHTML = `D<sub>SL</sub> (Left) = ${dsl}`;
+      btn.classList.toggle('on', dsl === 1);
+      renderAll();
+    }
+
+    function toggleD(idx) {
+      dBus[idx] ^= 1;
+      const btn = document.getElementById('d-' + idx);
+      btn.textContent = `D${idx}:${dBus[idx]}`;
+      btn.classList.toggle('on', dBus[idx] === 1);
+      renderAll();
+    }
+
+    function stepClock() {
+      if (clrBar === 0 || preBar === 0) {
+        applyAsyncOverrides();
+      } else {
+        if (s1 === 0 && s0 === 0) {
+          // Hold
+        } else if (s1 === 0 && s0 === 1) {
+          q = [dsr, q[0], q[1], q[2]];
+        } else if (s1 === 1 && s0 === 0) {
+          q = [q[1], q[2], q[3], dsl];
+        } else if (s1 === 1 && s0 === 1) {
+          q = [...dBus];
+        }
+      }
+      evtCount++;
+      recordHistory('CLK');
+      renderAll();
+    }
+
+    function toggleAuto() {
+      const btn = document.getElementById('btn-auto');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = 'Auto Clock: OFF';
+        btn.classList.remove('running');
+      } else {
+        btn.textContent = 'Auto Clock: ON';
+        btn.classList.add('running');
+        autoTimer = setInterval(stepClock, 900);
+      }
+    }
+
+    function renderAll() {
+      const restricted = (clrBar === 0 && preBar === 0);
+      document.getElementById('state-readout').textContent = restricted ? '1*1*1*1*' : q.join('');
+      document.getElementById('evt-count').textContent = evtCount;
+      renderSchematic();
+      renderTruthTable();
+      renderWaveform();
+    }
+
+    function renderSchematic() {
+      const svg = document.getElementById('schematic-svg');
+      const HIGH = '#10b981';
+      const LOW = '#334155';
+      const OVERRIDE = '#f43f5e';
+      const MUX_SEL = '#f59e0b';
+      const xs = [180, 390, 600, 810];
+      const modeNames = ['00: HOLD', '01: SHIFT RIGHT', '10: SHIFT LEFT', '11: PARALLEL LOAD'];
+      const activeModeIdx = s1 * 2 + s0;
+      let html = '';
+
+      html += `<line x1="30" y1="26" x2="845" y2="26" stroke="${MUX_SEL}" stroke-width="2" />`;
+      html += `<text x="30" y="19" fill="${MUX_SEL}" font-family="monospace" font-size="11" font-weight="bold">S1=${s1}, S0=${s0} (${modeNames[activeModeIdx]})</text>`;
+
+      const dsrCol = dsr === 1 ? HIGH : LOW;
+      html += `<line x1="30" y1="115" x2="122" y2="115" stroke="${dsrCol}" stroke-width="3" />`;
+      html += `<text x="30" y="107" fill="${dsrCol}" font-family="monospace" font-size="11" font-weight="bold">DSR=${dsr}</text>`;
+
+      const dslCol = dsl === 1 ? HIGH : LOW;
+      html += `<line x1="975" y1="130" x2="785" y2="130" stroke="${dslCol}" stroke-width="3" />`;
+      html += `<text x="910" y="122" fill="${dslCol}" font-family="monospace" font-size="11" font-weight="bold">DSL=${dsl}</text>`;
+
+      html += `<line x1="30" y1="242" x2="875" y2="242" stroke="#38bdf8" stroke-width="2" />`;
+      html += `<text x="30" y="235" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">CLK (↑)</text>`;
+
+      const clrCol = clrBar === 0 ? OVERRIDE : '#64748b';
+      const preCol = preBar === 0 ? OVERRIDE : '#64748b';
+      html += `<line x1="30" y1="270" x2="890" y2="270" stroke="${clrCol}" stroke-width="2" stroke-dasharray="${clrBar === 0 ? 'none' : '4,3'}" />`;
+      html += `<text x="30" y="263" fill="${clrCol}" font-family="monospace" font-size="11" font-weight="bold">CLR̅=${clrBar}</text>`;
+
+      html += `<line x1="30" y1="296" x2="905" y2="296" stroke="${preCol}" stroke-width="2" stroke-dasharray="${preBar === 0 ? 'none' : '4,3'}" />`;
+      html += `<text x="30" y="289" fill="${preCol}" font-family="monospace" font-size="11" font-weight="bold">PRE̅=${preBar}</text>`;
+
+      for (let i = 0; i < 4; i++) {
+        const x = xs[i];
+        const mx = x - 58;
+        const bit = q[i];
+        const dBit = dBus[i];
+        const wireCol = (clrBar === 0 && preBar === 0) ? OVERRIDE : (bit === 1 ? HIGH : LOW);
+        const dCol = dBit === 1 ? HIGH : LOW;
+
+        html += `<polygon points="${mx},66 ${mx + 34},78 ${mx + 34},162 ${mx},174" fill="#1e293b" stroke="${MUX_SEL}" stroke-width="2" />`;
+        html += `<text x="${mx + 17}" y="116" text-anchor="middle" fill="${MUX_SEL}" font-family="monospace" font-size="9" font-weight="bold">4:1</text>`;
+        html += `<text x="${mx + 17}" y="128" text-anchor="middle" fill="${MUX_SEL}" font-family="monospace" font-size="9" font-weight="bold">MUX</text>`;
+
+        html += `<line x1="${mx + 17}" y1="26" x2="${mx + 17}" y2="72" stroke="${MUX_SEL}" stroke-width="1.8" />`;
+
+        html += `<line x1="${mx - 22}" y1="155" x2="${mx}" y2="155" stroke="${dCol}" stroke-width="2.5" />`;
+        html += `<text x="${mx - 26}" y="168" fill="${dCol}" font-family="monospace" font-size="10" font-weight="bold">D${i}:${dBit}</text>`;
+
+        let muxOutVal = q[i];
+        if (activeModeIdx === 1) muxOutVal = (i === 0) ? dsr : q[i - 1];
+        else if (activeModeIdx === 2) muxOutVal = (i === 3) ? dsl : q[i + 1];
+        else if (activeModeIdx === 3) muxOutVal = dBit;
+
+        html += `<line x1="${mx + 34}" y1="120" x2="${x}" y2="120" stroke="${muxOutVal === 1 ? HIGH : LOW}" stroke-width="3" />`;
+
+        html += `<rect x="${x}" y="72" width="100" height="115" rx="6" fill="#1e293b" stroke="${wireCol}" stroke-width="2.5" />`;
+        html += `<text x="${x + 50}" y="92" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">FF${i}</text>`;
+        html += `<text x="${x + 10}" y="124" fill="#cbd5e1" font-family="monospace" font-size="11" font-weight="bold">D${i}</text>`;
+        html += `<text x="${x + 90}" y="124" text-anchor="end" fill="${wireCol}" font-family="monospace" font-size="11" font-weight="bold">Q${i}</text>`;
+
+        const dispVal = (clrBar === 0 && preBar === 0) ? '1*' : bit;
+        html += `<rect x="${x + 30}" y="112" width="40" height="34" rx="4" fill="${bit === 1 ? 'rgba(16,185,129,0.2)' : '#0f172a'}" stroke="${wireCol}" stroke-width="1.5" />`;
+        html += `<text x="${x + 50}" y="135" text-anchor="middle" fill="${wireCol === LOW ? '#cbd5e1' : wireCol}" font-family="monospace" font-size="16" font-weight="bold">${dispVal}</text>`;
+
+        html += `<polyline points="${x + 32},187 ${x + 40},177 ${x + 48},187" fill="none" stroke="#38bdf8" stroke-width="2" />`;
+        html += `<line x1="${x + 40}" y1="187" x2="${x + 40}" y2="242" stroke="#38bdf8" stroke-width="2" />`;
+        html += `<line x1="${x + 62}" y1="187" x2="${x + 62}" y2="270" stroke="${clrCol}" stroke-width="1.6" />`;
+        html += `<line x1="${x + 80}" y1="187" x2="${x + 80}" y2="296" stroke="${preCol}" stroke-width="1.6" />`;
+
+        const outStubX = x + 116;
+        html += `<line x1="${x + 100}" y1="120" x2="${outStubX}" y2="120" stroke="${wireCol}" stroke-width="3" />`;
+
+        html += `<polyline points="${outStubX},120 ${outStubX},54 ${mx - 10},54 ${mx - 10},85 ${mx},85" fill="none" stroke="${activeModeIdx === 0 ? wireCol : '#334155'}" stroke-width="${activeModeIdx === 0 ? 2.2 : 1.2}" stroke-dasharray="${activeModeIdx === 0 ? 'none' : '3,3'}" />`;
+
+        if (i < 3) {
+          const nextMx = xs[i + 1] - 58;
+          html += `<polyline points="${outStubX},120 ${outStubX},115 ${nextMx},115" fill="none" stroke="${activeModeIdx === 1 ? wireCol : '#334155'}" stroke-width="${activeModeIdx === 1 ? 2.5 : 1.4}" />`;
+        }
+
+        if (i > 0) {
+          const prevMx = xs[i - 1] - 58;
+          html += `<polyline points="${outStubX},120 ${outStubX},196 ${prevMx - 12},196 ${prevMx - 12},130 ${prevMx},130" fill="none" stroke="${activeModeIdx === 2 ? wireCol : '#334155'}" stroke-width="${activeModeIdx === 2 ? 2.2 : 1.2}" stroke-dasharray="${activeModeIdx === 2 ? 'none' : '3,3'}" />`;
+        }
+
+        html += `<rect x="${outStubX - 16}" y="34" width="36" height="18" rx="3" fill="${bit === 1 ? wireCol : '#1e293b'}" />`;
+        html += `<text x="${outStubX + 2}" y="46" text-anchor="middle" fill="${bit === 1 ? '#06281e' : '#94a3b8'}" font-family="monospace" font-size="10" font-weight="bold">Q${i}=${dispVal}</text>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function renderTruthTable() {
+      const restricted = (clrBar === 0 && preBar === 0);
+      const asyncClr = (clrBar === 0 && preBar === 1);
+      const asyncPre = (clrBar === 1 && preBar === 0);
+      const syncActive = (clrBar === 1 && preBar === 1);
+
+      const rows = [
+        { name: 'Restricted / Invalid State', clr: '0', pre: '0', s1: 'X', s0: 'X', clk: 'X', q0: '1*', q1: '1*', q2: '1*', q3: '1*', active: restricted, restricted: true },
+        { name: 'Asynchronous Clear (Reset)', clr: '0', pre: '1', s1: 'X', s0: 'X', clk: 'X', q0: '0', q1: '0', q2: '0', q3: '0', active: asyncClr },
+        { name: 'Asynchronous Preset (Set)', clr: '1', pre: '0', s1: 'X', s0: 'X', clk: 'X', q0: '1', q1: '1', q2: '1', q3: '1', active: asyncPre },
+        { name: 'Hold / Inhibit (No Change)', clr: '1', pre: '1', s1: '0', s0: '0', clk: '↑', q0: 'Q0', q1: 'Q1', q2: 'Q2', q3: 'Q3', active: syncActive && s1 === 0 && s0 === 0 },
+        { name: 'Shift Right (Q0 → Q3)', clr: '1', pre: '1', s1: '0', s0: '1', clk: '↑', q0: 'DSR', q1: 'Q0', q2: 'Q1', q3: 'Q2', active: syncActive && s1 === 0 && s0 === 1 },
+        { name: 'Shift Left (Q3 → Q0)', clr: '1', pre: '1', s1: '1', s0: '0', clk: '↑', q0: 'Q1', q1: 'Q2', q2: 'Q3', q3: 'DSL', active: syncActive && s1 === 1 && s0 === 0 },
+        { name: 'Synchronous Parallel Load', clr: '1', pre: '1', s1: '1', s0: '1', clk: '↑', q0: 'D0', q1: 'D1', q2: 'D2', q3: 'D3', active: syncActive && s1 === 1 && s0 === 1 }
+      ];
+
+      let html = '';
+      rows.forEach(r => {
+        const cls = [r.active ? 'active-row' : '', r.restricted ? 'restricted-row' : ''].join(' ');
+        html += `
+          <tr class="${cls}">
+            <td style="text-align:left;">${r.name}</td>
+            <td>${r.clr}</td>
+            <td>${r.pre}</td>
+            <td>${r.s1}</td>
+            <td>${r.s0}</td>
+            <td>${r.clk}</td>
+            <td>${r.q0}</td>
+            <td>${r.q1}</td>
+            <td>${r.q2}</td>
+            <td>${r.q3}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('truth-body').innerHTML = html;
+    }
+
+    function renderWaveform() {
+      const svg = document.getElementById('waveform-svg');
+      const rows = ['CLK', 'CLR̅', 'PRE̅', 'Q0', 'Q1', 'Q2', 'Q3'];
+      const startX = 65;
+      const stepW = 43;
+      const rowH = 40;
+      let html = '';
+
+      for (let c = 0; c < 12; c++) {
+        const x = startX + c * stepW;
+        html += `<line x1="${x}" y1="16" x2="${x}" y2="296" stroke="#1e293b" stroke-width="1" />`;
+        if (history[c]) {
+          html += `<text x="${x + stepW / 2}" y="11" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">E${history[c].num}</text>`;
+        }
+      }
+
+      rows.forEach((label, rIdx) => {
+        const baseY = 18 + rIdx * rowH;
+        const yHigh = baseY + 5;
+        const yLow = baseY + 25;
+
+        const col = label === 'CLK' ? '#38bdf8' : (label === 'CLR̅' || label === 'PRE̅') ? '#f43f5e' : '#10b981';
+        html += `<text x="10" y="${baseY + 19}" fill="${col}" font-family="monospace" font-size="11" font-weight="bold">${label}</text>`;
+        html += `<line x1="${startX}" y1="${baseY + 31}" x2="${startX + 12 * stepW}" y2="${baseY + 31}" stroke="#1e293b" stroke-width="1" />`;
+
+        if (history.length === 0) return;
+
+        let pathD = '';
+        history.forEach((h, idx) => {
+          const x0 = startX + idx * stepW;
+          const xMid = x0 + stepW * 0.45;
+          const x1 = x0 + stepW;
+
+          if (label === 'CLK') {
+            if (idx === 0) pathD += `M ${x0},${yLow} `;
+            if (h.evt === 'CLK') {
+              pathD += `L ${x0},${yLow} L ${x0},${yHigh} L ${xMid},${yHigh} L ${xMid},${yLow} L ${x1},${yLow} `;
+            } else {
+              pathD += `L ${x1},${yLow} `;
+            }
+          } else if (label === 'CLR̅' || label === 'PRE̅') {
+            const val = label === 'CLR̅' ? h.clrBar : h.preBar;
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          } else {
+            const val = h.q[rIdx - 3];
+            const y = val === 1 ? yHigh : yLow;
+            if (idx === 0) pathD += `M ${x0},${y} L ${x1},${y} `;
+            else pathD += `L ${x0},${y} L ${x1},${y} `;
+          }
+        });
+
+        html += `<path d="${pathD}" fill="none" stroke="${col}" stroke-width="2.2" />`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    // Initialize
+    recordHistory('INIT');
+    renderAll();
+  </script>
+</body>
+</html>
