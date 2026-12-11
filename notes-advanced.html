@@ -765,6 +765,11 @@
   <footer class="container">
     HND Electronic Engineering &bull; Sequential Logic &amp; Digital Systems Study Notes (Part 2 of 2)
   </footer>
-
+<script>
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-mode');
+    document.getElementById('theme-toggle').innerHTML = isLight ? '&#9790; Dark Mode' : '&#9788; Light Mode';
+  }
+</script>
 </body>
 </html>
