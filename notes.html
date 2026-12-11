@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HND Student Notes: Shift Register Architectures &amp; IEEE Schematics</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --red: #f43f5e;
+      --mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.25rem 1.5rem;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+      font-weight: 600;
+      font-size: 0.86rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .btn-back:hover { background: rgba(16, 185, 129, 0.15); }
+
+    h1 { font-size: 1.95rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .subtitle { color: var(--muted); font-size: 1.02rem; max-width: 820px; }
+
+    nav {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.75rem 1.5rem;
+    }
+
+    nav .container { display: flex; flex-wrap: wrap; gap: 1.25rem; font-size: 0.9rem; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    nav a:hover { color: var(--emerald); }
+
+    main { padding: 2rem 1.5rem 0; }
+    section { margin-bottom: 3.25rem; }
+
+    h2 {
+      font-size: 1.45rem;
+      border-left: 4px solid var(--emerald);
+      padding-left: 0.75rem;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    h3 { font-size: 1.15rem; color: var(--blue); margin-bottom: 0.5rem; }
+    p { margin-bottom: 0.95rem; color: #cbd5e1; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card ul { margin-left: 1.2rem; margin-bottom: 0.75rem; color: #cbd5e1; font-size: 0.93rem; }
+    .card li { margin-bottom: 0.4rem; }
+
+    .ic-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: var(--surface-alt);
+      color: var(--amber);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      margin-bottom: 0.6rem;
+    }
+
+    .formula-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      padding: 0.7rem 0.95rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin-top: 0.65rem;
+    }
+
+    figure.diagram {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1.25rem 0;
+      overflow-x: auto;
+    }
+
+    figure.diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    figure.diagram figcaption {
+      margin-top: 0.7rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.7);
+      font-size: 0.83rem;
+      color: var(--muted);
+      text-align: center;
+      font-family: var(--mono);
+    }
+
+    .table-wrap { overflow-x: auto; margin: 1.25rem 0; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; text-align: left; }
+    th, td { padding: 0.75rem 0.95rem; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); color: var(--emerald); font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) { background: rgba(30, 41, 59, 0.5); }
+
+    code {
+      font-family: var(--mono);
+      background: var(--surface-alt);
+      color: var(--emerald);
+      padding: 0.14rem 0.38rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .sim-link-row {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-sim {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--emerald);
+      color: #06281e;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+
+    .btn-sim:hover { background: #34d399; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <span class="badge">HND Electronic Engineering &bull; Lecture &amp; Study Reference</span>
+        <a href="index.html" class="btn-back">&larr; Back to Lab Portal &amp; Quiz</a>
+      </div>
+      <h1>Shift Register Architectures, IEEE Schematics &amp; Timing Analysis</h1>
+      <p class="subtitle">
+        Detailed HND unit notes covering synchronous D-bistable timing margins, IEEE Std 91/91a dependency notation, SISO/SIPO/PISO/PIPO topologies, universal bidirectional registers (74HC194), feedback state machines, and multi-chip cascading.
+      </p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="#sec1">1. Timing &amp; IEEE Notation</a>
+      <a href="#sec2">2. SISO / SIPO / PISO / PIPO</a>
+      <a href="#sec3">3. Universal 74HC194</a>
+      <a href="#sec4">4. Ring, Johnson &amp; LFSR</a>
+      <a href="#sec5">5. 74HC595 &amp; Cascading</a>
+      <a href="index.html">Portal &amp; Quiz &rarr;</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- SECTION 1 -->
+    <section id="sec1">
+      <h2>1. Sequential Storage, Synchronous Timing &amp; IEEE Std 91/91a Notation</h2>
+      <p>
+        A <strong>shift register</strong> is a synchronous sequential network formed by cascading <em>n</em> edge-triggered D-type flip-flops driven by a common clock signal. An <em>n</em>-bit register stores <em>n</em> bits of binary data and supports <code>2<sup>n</sup></code> internal state vectors.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div>
+            <h3>Setup, Hold &amp; Race-Through Conditions</h3>
+            <ul>
+              <li><strong>Setup Time (<code>t<sub>su</sub></code>):</strong> Minimum interval input <code>D</code> must remain stable <em>before</em> the active clock edge (&uarr;).</li>
+              <li><strong>Hold Time (<code>t<sub>h</sub></code>):</strong> Minimum interval input <code>D</code> must remain stable <em>after</em> the active clock edge.</li>
+              <li><strong>Propagation Delay (<code>t<sub>pd</sub></code>):</strong> Delay from the active clock edge to a valid output transition at <code>Q</code>.</li>
+              <li><strong>Cascade Stability:</strong> Adjacent stages transfer data reliably without race-through provided <code>t<sub>pd(min)</sub> &gt; t<sub>h</sub></code>.</li>
+            </ul>
+          </div>
+          <div class="formula-box">f<sub>max</sub> = 1 / (t<sub>pd</sub> + t<sub>mux</sub> + t<sub>su</sub>)</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Clock Skew &amp; IEEE Dependency Notation</h3>
+            <ul>
+              <li><strong>Clock Gating Hazard:</strong> Gating <code>CLK</code> introduces unequal gate delays (clock skew, <code>t<sub>skew</sub></code>), risking setup/hold violations.</li>
+              <li><strong>Synchronous Mux Steering:</strong> Commercial ICs keep <code>CLK</code> un-gated across all stages and implement a Hold state via feedback (<code>Q<sub>n</sub> &rarr; D<sub>n</sub></code>).</li>
+              <li><strong>IEEE Std 91/91a Symbols:</strong> <code>SRGn</code> denotes an <em>n</em>-bit shift register; <code>C1</code> marks a dynamic edge-triggered clock; <code>1D</code> denotes data controlled by <code>C1</code>.</li>
+            </ul>
+          </div>
+          <div class="formula-box">Skew Margin: t<sub>pd(min)</sub> &gt; t<sub>h</sub> + t<sub>skew</sub></div>
+        </div>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 860 230" width="860" height="230" xmlns="http://www.w3.org/2000/svg">
+          <rect width="860" height="230" fill="#0b1120" rx="6"/>
+          <!-- IEEE D-FF -->
+          <text x="135" y="24" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">IEEE Std 91a D-Bistable</text>
+          <rect x="85" y="48" width="100" height="125" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+          <line x1="45" y1="80" x2="85" y2="80" stroke="#10b981" stroke-width="2"/>
+          <text x="38" y="84" fill="#10b981" font-family="monospace" font-size="12" text-anchor="end">D</text>
+          <text x="93" y="84" fill="#f1f5f9" font-family="monospace" font-size="12">1D</text>
+          <line x1="45" y1="145" x2="85" y2="145" stroke="#38bdf8" stroke-width="2"/>
+          <polyline points="85,138 96,145 85,152" fill="none" stroke="#f1f5f9" stroke-width="1.6"/>
+          <text x="38" y="149" fill="#38bdf8" font-family="monospace" font-size="12" text-anchor="end">CLK</text>
+          <text x="102" y="149" fill="#f1f5f9" font-family="monospace" font-size="12">C1</text>
+          <line x1="185" y1="80" x2="225" y2="80" stroke="#f59e0b" stroke-width="2"/>
+          <text x="232" y="84" fill="#f59e0b" font-family="monospace" font-size="12">Q</text>
+          <line x1="185" y1="145" x2="225" y2="145" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="189" cy="145" r="4" fill="#0b1120" stroke="#94a3b8" stroke-width="1.6"/>
+          <text x="232" y="149" fill="#94a3b8" font-family="monospace" font-size="12">Q&#772;</text>
+
+          <!-- Timing Waveform -->
+          <line x1="285" y1="18" x2="285" y2="212" stroke="#334155" stroke-dasharray="4,4"/>
+          <text x="570" y="24" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">Synchronous Timing Margins (t_su, t_h, t_pd)</text>
+          <rect x="495" y="45" width="90" height="145" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-dasharray="3,3"/>
+          <text x="320" y="75" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">CLK</text>
+          <polyline points="365,85 550,85 550,52 680,52 680,85 820,85" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+          <line x1="550" y1="45" x2="550" y2="195" stroke="#38bdf8" stroke-dasharray="3,3"/>
+
+          <text x="320" y="128" fill="#10b981" font-family="monospace" font-size="12" font-weight="bold">D (1D)</text>
+          <polyline points="365,138 495,138 503,108 585,108 593,138 820,138" fill="none" stroke="#10b981" stroke-width="2.2"/>
+          <text x="522" y="154" fill="#f59e0b" font-family="monospace" font-size="11" text-anchor="middle">t_su</text>
+          <text x="570" y="154" fill="#f59e0b" font-family="monospace" font-size="11" text-anchor="middle">t_h</text>
+
+          <text x="320" y="182" fill="#f59e0b" font-family="monospace" font-size="12" font-weight="bold">Q</text>
+          <polyline points="365,190 615,190 623,164 820,164" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+          <text x="585" y="206" fill="#38bdf8" font-family="monospace" font-size="11" text-anchor="middle">t_pd (Clock-to-Q)</text>
+        </svg>
+        <figcaption>Figure 1: IEEE Std 91/91a positive-edge D flip-flop symbol and setup (t<sub>su</sub>), hold (t<sub>h</sub>), and propagation delay (t<sub>pd</sub>) margins.</figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec2">
+      <h2>2. Standard Unidirectional Architectures (SISO, SIPO, PISO, PIPO)</h2>
+      <p>
+        Shift registers are categorized by whether binary data enters and exits serially (one bit per clock) or in parallel (all <em>n</em> bits simultaneously).
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div>
+            <span class="ic-tag">74HC91 (8-Bit SISO)</span>
+            <h3>Serial-In, Serial-Out (SISO)</h3>
+            <ul>
+              <li>Data shifts serially from <code>D<sub>0</sub></code> to <code>Q<sub>n-1</sub></code>, one stage per rising clock edge.</li>
+              <li><strong>Latency:</strong> <em>n</em> clocks to load; <code>n - 1</code> extra clocks to read out completely (<code>2n - 1</code> edges total).</li>
+              <li><strong>Role:</strong> Deterministic digital delay line (<code>t<sub>delay</sub> = n &times; T<sub>clk</sub></code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="ic-tag">74HC164 / 74HC595</span>
+            <h3>Serial-In, Parallel-Out (SIPO)</h3>
+            <ul>
+              <li>Serial bits enter over <em>n</em> clocks while all outputs <code>Q<sub>0</sub>&ndash;Q<sub>n-1</sub></code> are exposed in parallel.</li>
+              <li><strong>Latency:</strong> <em>n</em> clocks to load; <strong>0 extra clocks</strong> to read full parallel word.</li>
+              <li><strong>Role:</strong> SPI-to-parallel GPIO expansion and display driving.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="ic-tag">74HC165 / 74HC166</span>
+            <h3>Parallel-In, Serial-Out (PISO)</h3>
+            <ul>
+              <li>2:1 input multiplexers select parallel load (<code>SH/LD&#772; = 0</code>) or serial shift (<code>SH/LD&#772; = 1</code>).</li>
+              <li><strong>Latency:</strong> 1 Load clock + <code>n - 1</code> Shift clocks = <em>n</em> clocks total.</li>
+              <li><strong>Role:</strong> Reading parallel switches/sensors over a single serial MCU pin.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <span class="ic-tag">74HC173 / 74HC374</span>
+            <h3>Parallel-In, Parallel-Out (PIPO)</h3>
+            <ul>
+              <li>All stages capture parallel inputs <code>D<sub>i</sub></code> simultaneously on a single rising edge.</li>
+              <li><strong>Latency:</strong> 1 Load clock + 0 extra read clocks.</li>
+              <li><strong>Role:</strong> CPU registers, ALU pipeline latches, and bus buffers.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 860 250" width="860" height="250" xmlns="http://www.w3.org/2000/svg">
+          <rect width="860" height="250" fill="#0b1120" rx="6"/>
+          <!-- IEEE SRG4 Block -->
+          <text x="160" y="24" fill="#10b981" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">IEEE Std 91a SRG4 (SIPO)</text>
+          <rect x="95" y="40" width="130" height="45" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="160" y="58" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">SRG4</text>
+          <line x1="55" y1="72" x2="95" y2="72" stroke="#38bdf8" stroke-width="1.8"/>
+          <polyline points="95,67 103,72 95,77" fill="none" stroke="#f1f5f9" stroke-width="1.4"/>
+          <text x="48" y="76" fill="#38bdf8" font-family="monospace" font-size="11" text-anchor="end">CLK</text>
+          <text x="108" y="76" fill="#f1f5f9" font-family="monospace" font-size="10">C1/&rarr;</text>
+
+          <rect x="105" y="85" width="110" height="135" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="55" y1="102" x2="105" y2="102" stroke="#10b981" stroke-width="1.8"/>
+          <text x="48" y="106" fill="#10b981" font-family="monospace" font-size="11" text-anchor="end">D_in</text>
+          <text x="112" y="106" fill="#f1f5f9" font-family="monospace" font-size="10">1D</text>
+
+          <line x1="215" y1="102" x2="255" y2="102" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="262" y="106" fill="#f59e0b" font-family="monospace" font-size="11">Q0</text>
+          <line x1="215" y1="135" x2="255" y2="135" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="262" y="139" fill="#f59e0b" font-family="monospace" font-size="11">Q1</text>
+          <line x1="215" y1="168" x2="255" y2="168" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="262" y="172" fill="#f59e0b" font-family="monospace" font-size="11">Q2</text>
+          <line x1="215" y1="201" x2="255" y2="201" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="262" y="205" fill="#f59e0b" font-family="monospace" font-size="11">Q3</text>
+
+          <!-- 4-Clock SIPO Waveform -->
+          <line x1="305" y1="18" x2="305" y2="232" stroke="#334155" stroke-dasharray="4,4"/>
+          <text x="580" y="24" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">4-Bit SIPO Serial Load Waveform (Word = 1011)</text>
+          <text x="325" y="58" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">CLK</text>
+          <polyline points="380,64 410,64 410,44 455,44 455,64 500,64 500,44 545,44 545,64 590,64 590,44 635,44 635,64 680,64 680,44 725,44 725,64 820,64" fill="none" stroke="#38bdf8" stroke-width="2"/>
+
+          <text x="325" y="96" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold">D_in</text>
+          <polyline points="380,102 390,82 565,82 575,102 655,102 665,82 760,82 770,102 820,102" fill="none" stroke="#10b981" stroke-width="2"/>
+          <text x="410" y="78" fill="#10b981" font-family="monospace" font-size="9.5" text-anchor="middle">1</text>
+          <text x="500" y="78" fill="#10b981" font-family="monospace" font-size="9.5" text-anchor="middle">1</text>
+          <text x="590" y="98" fill="#10b981" font-family="monospace" font-size="9.5" text-anchor="middle">0</text>
+          <text x="680" y="78" fill="#10b981" font-family="monospace" font-size="9.5" text-anchor="middle">1</text>
+
+          <text x="325" y="132" fill="#f59e0b" font-family="monospace" font-size="11" font-weight="bold">Q0</text>
+          <polyline points="380,138 415,138 415,118 595,118 595,138 685,138 685,118 820,118" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <text x="325" y="164" fill="#f59e0b" font-family="monospace" font-size="11" font-weight="bold">Q1</text>
+          <polyline points="380,170 505,170 505,150 685,150 685,170 775,170 775,150 820,150" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <text x="325" y="196" fill="#f59e0b" font-family="monospace" font-size="11" font-weight="bold">Q2</text>
+          <polyline points="380,202 595,202 595,182 775,182 775,202 820,202" fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <text x="325" y="226" fill="#a78bfa" font-family="monospace" font-size="11" font-weight="bold">Q3</text>
+          <polyline points="380,230 685,230 685,210 820,210" fill="none" stroke="#a78bfa" stroke-width="2"/>
+          <text x="752" y="226" fill="#10b981" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">Q3..Q0 = 1011</text>
+        </svg>
+        <figcaption>Figure 2: IEEE Std 91/91a SRG4 block symbol and 4-cycle SIPO shift waveform loading binary 1011 (LSB first).</figcaption>
+      </figure>
+
+      <div class="sim-link-row">
+        <a href="siso-sipo-piso-pipo-sim.html" class="btn-sim">Open Simulation 1: SISO / SIPO / PISO / PIPO &rarr;</a>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec3">
+      <h2>3. Universal Bidirectional Shift Register (74HC194)</h2>
+      <p>
+        The <strong>74HC194</strong> integrates Hold, Shift Right, Shift Left, and Parallel Load into a single 4-bit IC by placing a <strong>4-to-1 multiplexer</strong> ahead of each D flip-flop controlled by mode lines <code>S<sub>1</sub></code> and <code>S<sub>0</sub></code>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CLR&#772;</th>
+              <th>PRE&#772;</th>
+              <th>S<sub>1</sub></th>
+              <th>S<sub>0</sub></th>
+              <th>CLK</th>
+              <th>Operating Mode</th>
+              <th>Next Output State (Q<sub>0</sub>&ndash;Q<sub>3</sub>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>1</td><td>X</td><td>X</td><td>X</td><td>Asynchronous Clear</td><td><code>0000</code> (Immediate override)</td></tr>
+            <tr><td>1</td><td>0</td><td>X</td><td>X</td><td>X</td><td>Asynchronous Preset</td><td><code>1111</code> (Immediate override)</td></tr>
+            <tr><td>0</td><td>0</td><td>X</td><td>X</td><td>X</td><td>Restricted Race State</td><td><code>1*</code> on Q &amp; Q&#772; (Indeterminate on release)</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>&uarr;</td><td>Hold / Inhibit</td><td><code>Q<sub>i</sub>(t)</code> (Feedback <code>Q<sub>i</sub> &rarr; D<sub>i</sub></code>)</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>&uarr;</td><td>Shift Right (<code>Q<sub>0</sub> &rarr; Q<sub>3</sub></code>)</td><td><code>D<sub>SR</sub>, Q<sub>0</sub>, Q<sub>1</sub>, Q<sub>2</sub></code> (Unsigned &divide; 2)</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td>0</td><td>&uarr;</td><td>Shift Left (<code>Q<sub>3</sub> &rarr; Q<sub>0</sub></code>)</td><td><code>Q<sub>1</sub>, Q<sub>2</sub>, Q<sub>3</sub>, D<sub>SL</sub></code> (Unsigned &times; 2)</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>&uarr;</td><td>Synchronous Parallel Load</td><td><code>D<sub>0</sub>, D<sub>1</sub>, D<sub>2</sub>, D<sub>3</sub></code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sim-link-row">
+        <a href="universal-74hc194-sim.html" class="btn-sim">Open Simulation 2: 74HC194 Universal Shift Register &rarr;</a>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec4">
+      <h2>4. Feedback Topologies: Ring Counter, Johnson Counter &amp; LFSR</h2>
+      <p>
+        Routing serial output feedback to <code>D<sub>0</sub></code> converts an <em>n</em>-bit shift register into an autonomous state generator:
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Ring &amp; Johnson (Twisted Ring) Counters</h3>
+          <ul>
+            <li><strong>Modulo-<em>n</em> Ring Counter (<code>D<sub>0</sub> = Q<sub>n-1</sub></code>):</strong> Circulates a single one-hot bit across <em>n</em> states; leaves <code>2<sup>n</sup> - n</code> unused lockout states.</li>
+            <li><strong>Modulo-2<em>n</em> Johnson Counter (<code>D<sub>0</sub> = Q&#772;<sub>n-1</sub></code>):</strong> Inverted feedback doubles sequence length to <code>2n</code> glitch-free states (only 1 bit toggles per clock); leaves <code>2<sup>n</sup> - 2n</code> unused states.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Linear Feedback Shift Register (LFSR)</h3>
+          <ul>
+            <li><strong>Maximal-Length PRBS:</strong> XORing primitive polynomial taps (e.g., <code>D<sub>0</sub> = Q<sub>3</sub> &oplus; Q<sub>2</sub></code> for 4 bits) cycles through all <code>2<sup>n</sup> - 1</code> non-zero vectors.</li>
+            <li><strong>Lock-Up State:</strong> The all-zero vector (<code>0000</code>) must be avoided because <code>0 &oplus; 0 = 0</code> permanently traps the register.</li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 860 190" width="860" height="190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="860" height="190" fill="#0b1120" rx="6"/>
+          <!-- Ring -->
+          <text x="145" y="24" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">Modulo-4 Ring (N = 4)</text>
+          <text x="145" y="54" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">1000 &rarr; 0100</text>
+          <text x="145" y="76" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">&uarr; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &darr;</text>
+          <text x="145" y="98" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">0001 &larr; 0010</text>
+          <text x="145" y="135" fill="#94a3b8" font-family="monospace" font-size="10.5" text-anchor="middle">Feedback: D0 = Q3</text>
+          <text x="145" y="158" fill="#f43f5e" font-family="monospace" font-size="10.5" text-anchor="middle">Unused States: 2&#8308; - 4 = 12</text>
+
+          <!-- Johnson -->
+          <line x1="290" y1="15" x2="290" y2="175" stroke="#334155" stroke-dasharray="4,4"/>
+          <text x="435" y="24" fill="#f59e0b" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">Modulo-8 Johnson (2N = 8)</text>
+          <text x="435" y="54" fill="#f59e0b" font-family="monospace" font-size="10.5" text-anchor="middle">0000 &rarr; 1000 &rarr; 1100 &rarr; 1110</text>
+          <text x="435" y="76" fill="#f59e0b" font-family="monospace" font-size="10.5" text-anchor="middle">&uarr; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &darr;</text>
+          <text x="435" y="98" fill="#f59e0b" font-family="monospace" font-size="10.5" text-anchor="middle">0001 &larr; 0011 &larr; 0111 &larr; 1111</text>
+          <text x="435" y="135" fill="#94a3b8" font-family="monospace" font-size="10.5" text-anchor="middle">Twisted Feedback: D0 = Q&#772;3</text>
+          <text x="435" y="158" fill="#f43f5e" font-family="monospace" font-size="10.5" text-anchor="middle">Unused States: 2&#8308; - 8 = 8</text>
+
+          <!-- LFSR -->
+          <line x1="580" y1="15" x2="580" y2="175" stroke="#334155" stroke-dasharray="4,4"/>
+          <text x="720" y="24" fill="#a78bfa" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">4-Bit LFSR (2&#8308; - 1 = 15)</text>
+          <rect x="615" y="75" width="38" height="32" fill="#1e293b" stroke="#38bdf8"/><text x="634" y="95" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">Q0</text>
+          <rect x="665" y="75" width="38" height="32" fill="#1e293b" stroke="#38bdf8"/><text x="684" y="95" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">Q1</text>
+          <rect x="715" y="75" width="38" height="32" fill="#1e293b" stroke="#38bdf8"/><text x="734" y="95" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">Q2</text>
+          <rect x="765" y="75" width="38" height="32" fill="#1e293b" stroke="#38bdf8"/><text x="784" y="95" fill="#f1f5f9" font-family="monospace" font-size="10" text-anchor="middle">Q3</text>
+          <circle cx="760" cy="46" r="9" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="760" y="50" fill="#f59e0b" font-family="monospace" font-size="11" text-anchor="middle">&oplus;</text>
+          <polyline points="734,75 734,46 751,46" fill="none" stroke="#f59e0b"/>
+          <polyline points="784,75 784,46 769,46" fill="none" stroke="#f59e0b"/>
+          <polyline points="760,37 600,37 600,91 615,91" fill="none" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="720" y="135" fill="#94a3b8" font-family="monospace" font-size="10.5" text-anchor="middle">Tap Polynomial: x&#8308; + x&sup3; + 1</text>
+          <text x="720" y="158" fill="#f43f5e" font-family="monospace" font-size="10.5" text-anchor="middle">Lock-Up State: 0000 (1 State)</text>
+        </svg>
+        <figcaption>Figure 3: State vector cycles and feedback equations for 4-bit Ring, Johnson, and maximal-length LFSR state machines.</figcaption>
+      </figure>
+
+      <div class="sim-link-row">
+        <a href="shift-register-counters-sim.html" class="btn-sim">Open Lab 3: Ring, Johnson &amp; LFSR Simulator &rarr;</a>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec5">
+      <h2>5. Industrial Latched SIPO (74HC595) &amp; Multi-Chip Cascading</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Dual-Clock 74HC595 Operation</h3>
+          <ul>
+            <li><strong>Shift Clock (<code>SRCLK</code>):</strong> Shifts serial bits into the internal 8-bit shift register without disturbing external pins.</li>
+            <li><strong>Storage Latch Clock (<code>RCLK</code>):</strong> Transfers the completed byte synchronously to the output latch on a rising edge, preventing display flicker.</li>
+            <li><strong>Tri-State Output Enable (<code>OE&#772;</code>):</strong> Setting <code>OE&#772; = 1</code> forces pins <code>Q<sub>A</sub>&ndash;Q<sub>H</sub></code> into High-Impedance (High-Z) without erasing internal data.</li>
+          </ul>
+          <div class="sim-link-row">
+            <a href="74hc595-latched-sipo-sim.html" class="btn-sim">Open Lab 4: 74HC595 Simulator &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>8-Bit Cascaded Dual-74HC194 Interconnect</h3>
+          <ul>
+            <li><strong>Shared Control Bus:</strong> Tie <code>CLK</code>, <code>CLR&#772;</code>, <code>S<sub>1</sub></code>, and <code>S<sub>0</sub></code> in parallel across both 4-bit chips.</li>
+            <li><strong>Shift Right Link:</strong> Connect low-nibble MSB <code>Q<sub>3(Low)</sub> &rarr; D<sub>SR(High)</sub></code>.</li>
+            <li><strong>Shift Left Link:</strong> Connect high-nibble LSB <code>Q<sub>0(High)</sub> [Q<sub>4</sub>] &rarr; D<sub>SL(Low)</sub></code>.</li>
+          </ul>
+          <div class="sim-link-row">
+            <a href="8bit-cascaded-74hc194-sim.html" class="btn-sim">Open Lab 5: 8-Bit Cascaded 74HC194 &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 860 175" width="860" height="175" xmlns="http://www.w3.org/2000/svg">
+          <rect width="860" height="175" fill="#0b1120" rx="6"/>
+          <text x="430" y="22" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">Dual 74HC194 8-Bit Cascaded Bidirectional Interconnect</text>
+
+          <rect x="130" y="42" width="220" height="90" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="240" y="62" fill="#38bdf8" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">IC1: Low Nibble (Q0–Q3)</text>
+          <text x="140" y="88" fill="#10b981" font-family="monospace" font-size="10.5">D_SR</text>
+          <text x="340" y="88" fill="#10b981" font-family="monospace" font-size="10.5" text-anchor="end">Q3</text>
+          <text x="140" y="116" fill="#a78bfa" font-family="monospace" font-size="10.5">Q0</text>
+          <text x="340" y="116" fill="#a78bfa" font-family="monospace" font-size="10.5" text-anchor="end">D_SL</text>
+
+          <rect x="510" y="42" width="220" height="90" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.8"/>
+          <text x="620" y="62" fill="#10b981" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">IC2: High Nibble (Q4–Q7)</text>
+          <text x="520" y="88" fill="#10b981" font-family="monospace" font-size="10.5">D_SR</text>
+          <text x="720" y="88" fill="#10b981" font-family="monospace" font-size="10.5" text-anchor="end">Q3 (Q7)</text>
+          <text x="520" y="116" fill="#a78bfa" font-family="monospace" font-size="10.5">Q0 (Q4)</text>
+          <text x="720" y="116" fill="#a78bfa" font-family="monospace" font-size="10.5" text-anchor="end">D_SL</text>
+
+          <line x1="40" y1="84" x2="130" y2="84" stroke="#10b981" stroke-width="1.8"/>
+          <text x="35" y="88" fill="#10b981" font-family="monospace" font-size="10" text-anchor="end">SR_IN</text>
+
+          <line x1="350" y1="84" x2="510" y2="84" stroke="#10b981" stroke-width="2"/>
+          <polygon points="510,84 502,80 502,88" fill="#10b981"/>
+          <text x="430" y="78" fill="#10b981" font-family="monospace" font-size="10" text-anchor="middle">Q3 &rarr; D_SR (Right)</text>
+
+          <line x1="510" y1="112" x2="350" y2="112" stroke="#a78bfa" stroke-width="2"/>
+          <polygon points="350,112 358,108 358,116" fill="#a78bfa"/>
+          <text x="430" y="126" fill="#a78bfa" font-family="monospace" font-size="10" text-anchor="middle">D_SL &larr; Q4 (Left)</text>
+
+          <line x1="820" y1="112" x2="730" y2="112" stroke="#a78bfa" stroke-width="1.8"/>
+          <text x="825" y="116" fill="#a78bfa" font-family="monospace" font-size="10">SL_IN</text>
+
+          <line x1="240" y1="132" x2="240" y2="154" stroke="#f59e0b" stroke-width="1.6"/>
+          <line x1="620" y1="132" x2="620" y2="154" stroke="#f59e0b" stroke-width="1.6"/>
+          <line x1="180" y1="154" x2="680" y2="154" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="430" y="168" fill="#f59e0b" font-family="monospace" font-size="10.5" text-anchor="middle">Common Control Bus: CLK, CLR&#772;, S1, S0</text>
+        </svg>
+        <figcaption>Figure 4: Inter-nibble serial cross-connections and shared control bus for an 8-bit dual-74HC194 register.</figcaption>
+      </figure>
+    </section>
+
+  </main>
+
+  <footer class="container">
+    HND Electronic Engineering &bull; Sequential Logic &amp; Digital Principles Student Notes &bull; <a href="index.html" style="color:var(--emerald); text-decoration:none;">Return to Portal &amp; Quiz</a>
+  </footer>
+
+</body>
+</html>
